@@ -29,6 +29,10 @@ export class PersonajeData extends foundry.abstract.TypeDataModel {
 
             // NUEVO: Notas
             notas: new fields.StringField({initial: ""}),
+            // NUEVO: Ficha extendida de Trasfondo y Equipo
+            imagenCuerpoCompleto: new fields.StringField({initial: ""}),
+            trasfondo: new fields.HTMLField({initial: ""}),
+            equipoNotas: new fields.StringField({initial: ""}),
             // --- SISTEMA DE CARTAS ---
             energia: new fields.SchemaField({
                 value: new fields.NumberField({initial: 0, integer: true, min: 0}),
@@ -152,6 +156,7 @@ export class ObjetoData extends foundry.abstract.TypeDataModel {
             danio: new fields.StringField({initial: "1d6"}), // CAMBIADO a String (fórmula)
             habilidadAsociada: new fields.StringField({initial: ""}), // NUEVO
             preparacionNecesaria: new fields.NumberField({initial: 0, integer: true}),
+            cantidad: new fields.NumberField({initial: 1, integer: true, min: 1}),
             carpetaSistema: new fields.StringField({initial: ""}),
             imagenRuta: new fields.StringField({initial: ""})
         };

@@ -1,8 +1,12 @@
 <form class="{{cssClass}} mystery-paper-theme" autocomplete="off">
 
-    {{!-- CABECERA DE NAVEGACIÓN (PESTAÑAS + MINI CONTROLES DE DESCANSO) --}}
+    {{!-- CABECERA DE NAVEGACIÓN (BOTÓN TRASFONDO/EQUIPO + PESTAÑAS + CONTROLES DE DESCANSO) --}}
     <div class="sheet-top-bar">
-        <div class="top-bar-spacer"></div>
+        <div class="top-bar-left-actions">
+            <button type="button" class="btn-trasfondo-equipo" title="Abrir ficha de Trasfondo y Equipo del personaje">
+                <i class="fas fa-book-open"></i> Trasfondo y Equipo
+            </button>
+        </div>
 
         <nav class="sheet-tabs tabs" data-group="primary">
             <a class="item" data-tab="expediente"><i class="fas fa-scroll"></i> Expediente</a>

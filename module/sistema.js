@@ -11,6 +11,7 @@ import { MonstruoSheet } from "./sheets/monstruo-sheet.mjs";
 import { FichaMesaSheet } from "./sheets/ficha-mesa-sheet.mjs";
 import { MercaderPapeleraSheet } from "./sheets/mercader-papelera-sheet.mjs";
 import { abrirDialogoSolicitarTirada, inicializarSistemaTiradasSolicitadas } from "./apps/solicitar-tirada.mjs";
+import { importarEquipoComunEnMundo } from "./data/equipo-comun.mjs";
 
 
 
@@ -116,7 +117,9 @@ Hooks.once('init', async function() {
     });
 
     await foundry.applications.handlebars.loadTemplates([
-        "systems/dorso_oscuro/templates/parts/skill-list.hbs"
+        "systems/dorso_oscuro/templates/parts/skill-list.hbs",
+        "systems/dorso_oscuro/templates/apps/trasfondo-equipo.hbs",
+        "systems/dorso_oscuro/templates/apps/editor-trasfondo.hbs"
     ]);
 
 
@@ -2091,5 +2094,33 @@ Hooks.once("ready", () => {
 
         [15, 45, 95].forEach(d => setTimeout(injectOniricOption, d));
     }, true);
+});
+
+// Botón en la pestaña Items (solo GM) para generar/actualizar la carpeta "Equipo Común" con sus ilustraciones
+Hooks.on("renderItemDirectory", (_app, html) => {
+    if (!game.user?.isGM) return;
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    if (!root || root.querySelector(".do-btn-import-equipo-comun")) return;
+
+    const actions =
+        root.querySelector(".directory-header .header-actions") ||
+        root.querySelector(".header-actions");
+    if (!actions) return;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "do-btn-import-equipo-comun";
+    btn.innerHTML = `<i class="fas fa-briefcase"></i> Equipo Común`;
+    btn.title = "Crear o actualizar la carpeta 'Equipo Común' en Items con los 18 objetos básicos de Dorso Oscuro";
+    btn.addEventListener("click", async (ev) => {
+        ev.preventDefault();
+        btn.disabled = true;
+        try {
+            await importarEquipoComunEnMundo();
+        } finally {
+            btn.disabled = false;
+        }
+    });
+    actions.appendChild(btn);
 });
 

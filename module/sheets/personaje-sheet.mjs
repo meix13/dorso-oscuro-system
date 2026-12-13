@@ -2,6 +2,7 @@
 import { ManoHUD } from "../apps/mano-hud.mjs";
 import { MercaderManager } from "../apps/mercader.mjs";
 import { abrirDialogoTiradaHabilidad } from "../apps/solicitar-tirada.mjs";
+import { TrasfondoEquipoApp } from "../apps/trasfondo-equipo.mjs";
 
 export class PersonajeSheet extends foundry.appv1.sheets.ActorSheet {
 
@@ -99,6 +100,10 @@ export class PersonajeSheet extends foundry.appv1.sheets.ActorSheet {
         // Botones de Descanso y Recuperación
         html.find('.btn-dormir').click(this._onDormir.bind(this));
         html.find('.btn-recuperacion-total').click(this._onRecuperacionTotal.bind(this));
+        html.find('.btn-trasfondo-equipo').click(ev => {
+            ev.preventDefault();
+            TrasfondoEquipoApp.abrirParaActor(this.actor);
+        });
 
         // Ver retrato / arte del PJ en grande
         html.find('.show-portrait').click(ev => {

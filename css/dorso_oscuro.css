@@ -3044,3 +3044,710 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
 }
 
 
+
+
+/* ==========================================================================
+   FICHA EXTENDIDA: TRASFONDO Y EQUIPO (ESTÉTICA PERGAMINO / LIBRO / INVENTARIO)
+   ========================================================================== */
+
+.mystery-paper-theme .top-bar-left-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+}
+
+.mystery-paper-theme .btn-trasfondo-equipo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(58, 38, 22, 0.65);
+    background: rgba(139, 92, 46, 0.16);
+    color: #2b1a0e;
+    font-family: 'Kalam', cursive;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: auto;
+    line-height: 1.2;
+    transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+}
+
+.mystery-paper-theme .btn-trasfondo-equipo:hover {
+    background: rgba(139, 92, 46, 0.3);
+    box-shadow: 0 2px 8px rgba(43, 26, 14, 0.25);
+    transform: translateY(-1px);
+}
+
+/* Contenedor principal de la ventana Trasfondo y Equipo */
+.do-trasfondo-equipo-app .window-content {
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: hidden !important;
+}
+
+.do-te-shell {
+    background-image: url('../assets/fondo_ficha.webp');
+    background-size: cover;
+    background-position: center;
+    width: 100%;
+    height: 100%;
+    padding: 18px 22px;
+    box-sizing: border-box;
+    font-family: 'Kalam', cursive;
+    color: #1c1510;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.do-te-layout {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(235px, 32%) 1fr;
+    gap: 18px;
+}
+
+/* Columna izquierda: Imagen de cuerpo completo */
+.do-te-portrait-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    gap: 10px;
+}
+
+.do-te-portrait-frame {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 2px solid rgba(58, 38, 22, 0.55);
+    border-radius: 8px;
+    background:
+        radial-gradient(circle at center, rgba(255, 248, 232, 0.38) 0%, rgba(72, 49, 28, 0.16) 100%);
+    box-shadow:
+        inset 0 0 22px rgba(45, 28, 14, 0.22),
+        0 4px 14px rgba(0, 0, 0, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    overflow: hidden;
+}
+
+.do-te-full-img {
+    max-width: 100%;
+    max-height: 100%;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border: none !important;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.32));
+}
+
+.do-te-portrait-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    gap: 6px;
+    opacity: 0.78;
+    transition: opacity 0.15s ease;
+}
+
+.do-te-portrait-frame:hover .do-te-portrait-actions {
+    opacity: 1;
+}
+
+.do-te-icon-btn {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid rgba(58, 38, 22, 0.7);
+    background: rgba(244, 234, 210, 0.9);
+    color: #2b1a0e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.do-te-icon-btn:hover {
+    background: #3d2616;
+    color: #f6ebd4;
+}
+
+.do-te-char-caption {
+    text-align: center;
+    padding: 4px 6px;
+    border-top: 1px dashed rgba(58, 38, 22, 0.45);
+}
+
+.do-te-char-name {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #1f140c;
+    border: none !important;
+    line-height: 1.15;
+}
+
+.do-te-char-sub {
+    font-size: 13px;
+    color: rgba(43, 26, 14, 0.75);
+}
+
+/* Columna derecha: Pestañas y contenido */
+.do-te-main-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+}
+
+.do-te-tabs {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 8px;
+    border-bottom: 2px solid rgba(43, 26, 14, 0.65);
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+}
+
+.do-te-tab-btn {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 7px 7px 0 0;
+    border: 1.5px solid rgba(58, 38, 22, 0.35);
+    border-bottom: none;
+    background: rgba(58, 38, 22, 0.08);
+    color: rgba(43, 26, 14, 0.72);
+    font-family: 'Kalam', cursive;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.do-te-tab-btn:hover {
+    background: rgba(58, 38, 22, 0.16);
+    color: #1c120a;
+}
+
+.do-te-tab-btn.is-active {
+    background: rgba(139, 0, 0, 0.14);
+    border-color: rgba(139, 0, 0, 0.55);
+    color: #6b0f0f;
+    box-shadow: inset 0 -3px 0 #8b0000;
+}
+
+.do-te-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.do-te-panel {
+    display: none;
+    flex: 1 1 auto;
+    min-height: 0;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.do-te-panel.is-active {
+    display: flex;
+}
+
+/* Botones reutilizables estética pergamino */
+.do-te-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(58, 38, 22, 0.6);
+    background: rgba(244, 234, 210, 0.78);
+    color: #24160b;
+    font-family: 'Kalam', cursive;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    width: auto;
+    line-height: 1.2;
+    transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.do-te-btn:hover:not(:disabled) {
+    background: #3d2616;
+    color: #f8eed8;
+}
+
+.do-te-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+}
+
+.do-te-btn-primary {
+    background: rgba(139, 0, 0, 0.85);
+    border-color: #5c0000;
+    color: #fdf6e9;
+}
+
+.do-te-btn-primary:hover:not(:disabled) {
+    background: #a50e0e;
+    color: #fff;
+}
+
+/* ---------- PESTAÑA EQUIPO: INVENTARIO ESTILO VIDEOJUEGO ---------- */
+
+.do-inv-toolbar,
+.do-book-toolbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.do-inv-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #2b1a0e;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.do-inv-actions {
+    display: flex;
+    gap: 7px;
+}
+
+.do-inv-grid-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    border: 2px solid rgba(58, 38, 22, 0.48);
+    border-radius: 8px;
+    background: rgba(45, 30, 16, 0.12);
+    box-shadow: inset 0 2px 12px rgba(32, 20, 10, 0.22);
+}
+
+.do-inv-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 10px;
+}
+
+.do-inv-slot {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 7px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 5px;
+    box-sizing: border-box;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.do-inv-slot.is-empty {
+    border: 1.5px dashed rgba(58, 38, 22, 0.35);
+    background: rgba(255, 248, 232, 0.22);
+    color: rgba(58, 38, 22, 0.22);
+}
+
+.do-inv-empty-icon {
+    font-size: 16px;
+}
+
+.do-inv-slot.is-filled {
+    border: 2px solid rgba(58, 38, 22, 0.65);
+    background: linear-gradient(180deg, rgba(248, 239, 219, 0.9) 0%, rgba(226, 209, 175, 0.92) 100%);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+.do-inv-slot.is-filled.is-weapon {
+    border-color: rgba(139, 0, 0, 0.72);
+}
+
+.do-inv-slot.is-filled:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.28);
+    border-color: #8b0000;
+}
+
+.do-inv-slot-img {
+    width: 100%;
+    height: calc(100% - 18px);
+    object-fit: cover;
+    border-radius: 4px;
+    border: none !important;
+}
+
+.do-inv-slot-name {
+    width: 100%;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #1f140c;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.25;
+    margin-top: 2px;
+}
+
+.do-inv-qty-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #2b1a0e;
+    color: #f8eed8;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+    border: 1px solid rgba(240, 198, 128, 0.7);
+}
+
+.do-inv-dmg-badge {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(139, 0, 0, 0.88);
+    color: #fff5f5;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.do-inv-slot-controls {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    bottom: 20px;
+    display: flex;
+    justify-content: center;
+    gap: 3px;
+    opacity: 0;
+    transition: opacity 0.14s ease;
+}
+
+.do-inv-slot.is-filled:hover .do-inv-slot-controls {
+    opacity: 1;
+}
+
+.do-inv-mini-btn {
+    width: 22px;
+    height: 20px;
+    padding: 0;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    background: rgba(28, 18, 10, 0.88);
+    color: #f8eed8;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.do-inv-mini-btn:hover {
+    background: #4e321d;
+}
+
+.do-inv-mini-btn.is-danger:hover {
+    background: #9e1b1b;
+}
+
+/* Casilla inferior de ancho completo para equipo no visual */
+.do-inv-notes-box {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.do-inv-notes-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2b1a0e;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.do-inv-notes-input {
+    width: 100%;
+    height: 86px;
+    padding: 8px 11px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(58, 38, 22, 0.52);
+    background: rgba(255, 249, 236, 0.58);
+    color: #1a120b;
+    font-family: 'Kalam', cursive;
+    font-size: 14.5px;
+    line-height: 1.38;
+    resize: none;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.do-inv-notes-input:focus {
+    border-color: #8b0000;
+    background: rgba(255, 250, 240, 0.82);
+}
+
+/* ---------- PESTAÑA TRASFONDO: LECTOR TIPO LIBRO PAGINADO ---------- */
+
+.do-book-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.do-book-page {
+    flex: 1 1 auto;
+    min-height: 0;
+    border: 2px solid rgba(58, 38, 22, 0.55);
+    border-left: 8px solid rgba(68, 42, 22, 0.72);
+    border-radius: 4px 10px 10px 4px;
+    background:
+        linear-gradient(90deg, rgba(64, 42, 20, 0.14) 0%, rgba(255, 249, 234, 0.62) 7%, rgba(255, 250, 238, 0.7) 95%, rgba(64, 42, 20, 0.1) 100%);
+    box-shadow:
+        inset 6px 0 14px rgba(45, 26, 12, 0.16),
+        0 6px 18px rgba(0, 0, 0, 0.18);
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.do-book-page-inner {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.do-book-rendered-page {
+    font-family: 'Kalam', cursive;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #21160d;
+    text-align: justify;
+}
+
+.do-book-rendered-page p {
+    margin: 0 0 10px;
+}
+
+.do-book-rendered-page h1,
+.do-book-rendered-page h2,
+.do-book-rendered-page h3 {
+    margin: 0 0 8px;
+    color: #5b1010;
+    border-bottom: 1px dashed rgba(91, 16, 16, 0.35);
+    padding-bottom: 3px;
+}
+
+.do-book-rendered-page.turn-next {
+    animation: doBookTurnNext 0.24s ease;
+}
+
+.do-book-rendered-page.turn-prev {
+    animation: doBookTurnPrev 0.24s ease;
+}
+
+@keyframes doBookTurnNext {
+    from { opacity: 0; transform: translateX(18px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes doBookTurnPrev {
+    from { opacity: 0; transform: translateX(-18px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.do-book-measurer {
+    position: fixed;
+    left: -99999px;
+    top: 0;
+    visibility: hidden;
+    pointer-events: none;
+    box-sizing: border-box;
+}
+
+.do-book-empty {
+    margin: auto;
+    text-align: center;
+    color: rgba(43, 26, 14, 0.65);
+    max-width: 340px;
+}
+
+.do-book-empty i {
+    font-size: 36px;
+    margin-bottom: 8px;
+    color: rgba(91, 16, 16, 0.45);
+}
+
+.do-book-empty-hint {
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.do-book-pager {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+}
+
+.do-book-page-indicator {
+    font-size: 15px;
+    font-weight: 700;
+    color: #3a2312;
+}
+
+/* ---------- VENTANA APARTE: EDITOR DE TRASFONDO ---------- */
+
+.do-editor-trasfondo-app .window-content {
+    padding: 0 !important;
+    background: transparent !important;
+}
+
+.do-editor-trasfondo-form {
+    padding: 18px 22px !important;
+    gap: 10px;
+}
+
+.do-ed-header {
+    flex: 0 0 auto;
+    border-bottom: 1.5px dashed rgba(58, 38, 22, 0.45);
+    padding-bottom: 8px;
+}
+
+.do-ed-title {
+    font-size: 21px;
+    font-weight: 700;
+    color: #24160b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.do-ed-hint {
+    font-size: 13px;
+    color: rgba(43, 26, 14, 0.72);
+}
+
+.do-ed-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border: 1.5px solid rgba(58, 38, 22, 0.45);
+    border-radius: 7px;
+    background: rgba(255, 250, 238, 0.75);
+    overflow: hidden;
+}
+
+.do-ed-body prose-mirror {
+    flex: 1 1 auto;
+    height: 100%;
+    min-height: 320px;
+    color: #1a120b;
+}
+
+.do-ed-footer {
+    flex: 0 0 auto;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding-top: 4px;
+}
+
+/* ---------- DIÁLOGO CATÁLOGO DE EQUIPO COMÚN ---------- */
+
+.do-cat-dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 6px 4px;
+    font-family: 'Kalam', cursive;
+}
+
+.do-cat-search {
+    width: 100%;
+    padding: 7px 11px !important;
+    border-radius: 6px !important;
+    border: 1.5px solid rgba(58, 38, 22, 0.5) !important;
+    background: rgba(255, 250, 238, 0.8) !important;
+    color: #1a120b !important;
+    font-size: 14px;
+}
+
+.do-cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 9px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding: 4px;
+}
+
+.do-cat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 5px;
+    border-radius: 7px;
+    border: 1.5px solid rgba(58, 38, 22, 0.5);
+    background: rgba(248, 239, 219, 0.88);
+    color: #1f140c;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.do-cat-card:hover {
+    transform: translateY(-2px);
+    border-color: #8b0000;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
+}
+
+.do-cat-card img {
+    width: 68px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 5px;
+    border: none !important;
+}
+
+.do-cat-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.15;
+}

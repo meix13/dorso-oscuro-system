@@ -1,0 +1,155 @@
+<div class="do-te-shell mystery-paper-theme">
+    <div class="do-te-layout">
+
+        {{!-- COLUMNA IZQUIERDA: IMAGEN DE CUERPO COMPLETO --}}
+        <aside class="do-te-portrait-col">
+            <div class="do-te-portrait-frame">
+                <img class="do-te-full-img" src="{{imagenCuerpo}}" alt="{{actor.name}}" />
+
+                <div class="do-te-portrait-actions">
+                    {{#if isOwner}}
+                    <button type="button" class="do-te-icon-btn btn-cambiar-imagen" title="Cambiar imagen de cuerpo completo">
+                        <i class="fas fa-image"></i>
+                    </button>
+                    {{/if}}
+                    <button type="button" class="do-te-icon-btn btn-ver-imagen" title="Ver imagen en grande">
+                        <i class="fas fa-expand"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="do-te-char-caption">
+                <h2 class="do-te-char-name">{{actor.name}}</h2>
+                {{#if subtituloPersonaje}}
+                <div class="do-te-char-sub">{{subtituloPersonaje}}</div>
+                {{/if}}
+            </div>
+        </aside>
+
+        {{!-- COLUMNA DERECHA: PESTAÑAS (EQUIPO / TRASFONDO) + CONTENIDO --}}
+        <section class="do-te-main-col">
+            <nav class="do-te-tabs">
+                <button type="button" class="do-te-tab-btn {{#if esTabEquipo}}is-active{{/if}}" data-tab="equipo">
+                    <i class="fas fa-backpack fa-briefcase"></i> Equipo
+                </button>
+                <button type="button" class="do-te-tab-btn {{#if esTabTrasfondo}}is-active{{/if}}" data-tab="trasfondo">
+                    <i class="fas fa-book-open"></i> Trasfondo
+                </button>
+            </nav>
+
+            <div class="do-te-content">
+
+                {{!-- PESTAÑA: EQUIPO (INVENTARIO VISUAL + NOTAS INFERIORES) --}}
+                <div class="do-te-panel {{#if esTabEquipo}}is-active{{/if}}" data-panel="equipo">
+                    <div class="do-inv-toolbar">
+                        <span class="do-inv-title">
+                            <i class="fas fa-box-open"></i> Inventario ({{objetosEquipo.length}})
+                        </span>
+                        {{#if isOwner}}
+                        <div class="do-inv-actions">
+                            <button type="button" class="do-te-btn do-te-btn-primary btn-abrir-catalogo" title="Añadir objeto del catálogo de equipo común">
+                                <i class="fas fa-plus"></i> Catálogo
+                            </button>
+                            <button type="button" class="do-te-btn btn-nuevo-objeto" title="Crear un objeto personalizado">
+                                <i class="fas fa-hammer"></i> Nuevo
+                            </button>
+                        </div>
+                        {{/if}}
+                    </div>
+
+                    <div class="do-inv-grid-wrap" data-drop-zone="equipo">
+                        <div class="do-inv-grid">
+                            {{#each objetosEquipo as |item|}}
+                            <div class="do-inv-slot is-filled {{#if item.esArma}}is-weapon{{/if}}"
+                                 data-item-id="{{item.id}}"
+                                 data-tooltip="{{item.tooltip}}">
+                                <img class="do-inv-slot-img" src="{{item.img}}" alt="{{item.name}}" />
+                                <span class="do-inv-slot-name">{{item.name}}</span>
+
+                                {{#if item.mostrarCantidad}}
+                                <span class="do-inv-qty-badge">×{{item.cantidad}}</span>
+                                {{/if}}
+
+                                {{#if item.danio}}
+                                <span class="do-inv-dmg-badge" title="Daño {{item.danio}}">{{item.danio}}</span>
+                                {{/if}}
+
+                                {{#if ../isOwner}}
+                                <div class="do-inv-slot-controls">
+                                    <button type="button" class="do-inv-mini-btn btn-qty-dec" data-item-id="{{item.id}}" title="Reducir cantidad">-</button>
+                                    <button type="button" class="do-inv-mini-btn btn-qty-inc" data-item-id="{{item.id}}" title="Aumentar cantidad">+</button>
+                                    <button type="button" class="do-inv-mini-btn is-danger btn-del-item" data-item-id="{{item.id}}" title="Quitar del inventario">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                                {{/if}}
+                            </div>
+                            {{/each}}
+
+                            {{#each slotsVacios}}
+                            <div class="do-inv-slot is-empty" title="Arrastra aquí cualquier objeto o arma desde Items">
+                                <i class="fas fa-plus do-inv-empty-icon"></i>
+                            </div>
+                            {{/each}}
+                        </div>
+                    </div>
+
+                    <div class="do-inv-notes-box">
+                        <label class="do-inv-notes-label">
+                            <i class="fas fa-feather-alt"></i> Otros objetos y notas de equipo
+                        </label>
+                        <textarea class="do-inv-notes-input"
+                                  name="system.equipoNotas"
+                                  placeholder="Anota aquí pertenencias menores, llaves, monedas, documentos sueltos o cualquier equipo no visual..."
+                                  {{#unless isOwner}}readonly{{/unless}}>{{equipoNotas}}</textarea>
+                    </div>
+                </div>
+
+                {{!-- PESTAÑA: TRASFONDO (LIBRO CON PÁGINAS + BOTÓN EDITOR APARTE) --}}
+                <div class="do-te-panel {{#if esTabTrasfondo}}is-active{{/if}}" data-panel="trasfondo">
+                    <div class="do-book-toolbar">
+                        <span class="do-inv-title">
+                            <i class="fas fa-feather"></i> Crónica y Trasfondo
+                        </span>
+                        {{#if isOwner}}
+                        <button type="button" class="do-te-btn do-te-btn-primary btn-editar-trasfondo">
+                            <i class="fas fa-pen-fancy"></i> Editar trasfondo
+                        </button>
+                        {{/if}}
+                    </div>
+
+                    <div class="do-book-stage">
+                        <div class="do-book-page">
+                            <div class="do-book-page-inner" data-book-viewport>
+                                {{#if tieneTrasfondo}}
+                                <div class="do-book-source-hidden" style="display:none;">{{{trasfondoHTML}}}</div>
+                                <div class="do-book-rendered-page" data-book-page-content></div>
+                                {{else}}
+                                <div class="do-book-empty">
+                                    <i class="fas fa-book"></i>
+                                    <p>Este personaje todavía no tiene trasfondo escrito.</p>
+                                    {{#if isOwner}}
+                                    <p class="do-book-empty-hint">Pulsa <strong>Editar trasfondo</strong> arriba para redactar su historia en formato libro.</p>
+                                    {{/if}}
+                                </div>
+                                {{/if}}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="do-book-pager">
+                        <button type="button" class="do-te-btn btn-book-prev" disabled>
+                            <i class="fas fa-chevron-left"></i> Anterior
+                        </button>
+                        <span class="do-book-page-indicator" data-book-indicator>Página 1 de 1</span>
+                        <button type="button" class="do-te-btn btn-book-next" disabled>
+                            Siguiente <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+</div>

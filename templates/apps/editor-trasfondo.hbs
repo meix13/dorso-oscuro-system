@@ -1,0 +1,24 @@
+<form class="do-editor-trasfondo-form mystery-paper-theme" autocomplete="off">
+    <div class="do-ed-header">
+        <div class="do-ed-title">
+            <i class="fas fa-pen-fancy"></i>
+            <span>Trasfondo de {{actor.name}}</span>
+        </div>
+        <div class="do-ed-hint">
+            Usa párrafos o títulos; en la ficha se dividirá automáticamente en páginas de libro.
+        </div>
+    </div>
+
+    <div class="do-ed-body">
+        <prose-mirror name="trasfondo" value="{{trasfondoRaw}}" toggled="false" compact="false"></prose-mirror>
+    </div>
+
+    <div class="do-ed-footer">
+        <button type="button" class="do-te-btn btn-cancelar-trasfondo">
+            <i class="fas fa-times"></i> Cancelar
+        </button>
+        <button type="submit" class="do-te-btn do-te-btn-primary btn-guardar-trasfondo">
+            <i class="fas fa-save"></i> Guardar trasfondo
+        </button>
+    </div>
+</form>
