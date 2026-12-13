@@ -4,7 +4,7 @@
         {{!-- COLUMNA IZQUIERDA: IMAGEN DE CUERPO COMPLETO --}}
         <aside class="do-te-portrait-col">
             <div class="do-te-portrait-frame">
-                <img class="do-te-full-img" src="{{imagenCuerpo}}" alt="{{actor.name}}" />
+                <img class="do-te-full-img btn-ver-imagen is-zoomable" src="{{imagenCuerpo}}" alt="{{actor.name}}" title="Haz clic para ver en grande" />
 
                 <div class="do-te-portrait-actions">
                     {{#if isOwner}}
@@ -25,22 +25,13 @@
                 {{/if}}
             </div>
 
-            <div class="do-te-token-card">
-                <div class="do-te-token-preview {{#if isOwner}}is-editable btn-cambiar-token{{/if}}" title="{{#if isOwner}}Haz clic para cambiar la imagen del token{{else}}Token de {{actor.name}}{{/if}}">
+            <div class="do-te-token-card btn-ver-token" title="Haz clic para ver el token en grande">
+                <div class="do-te-token-preview is-zoomable">
                     <img class="do-te-token-img" src="{{imagenToken}}" alt="Token de {{actor.name}}" />
                 </div>
                 <div class="do-te-token-meta">
                     <span class="do-te-token-label"><i class="fas fa-chess-pawn"></i> Token</span>
-                    {{#if isOwner}}
-                    <div class="do-te-token-btns">
-                        <button type="button" class="do-te-mini-pill btn-cambiar-token" title="Cambiar imagen del token">
-                            <i class="fas fa-image"></i> Imagen
-                        </button>
-                        <button type="button" class="do-te-mini-pill btn-config-token" title="Abrir configuración completa del token">
-                            <i class="fas fa-cog"></i> Editar
-                        </button>
-                    </div>
-                    {{/if}}
+                    <span class="do-te-token-hint"><i class="fas fa-search-plus"></i> Ver en grande</span>
                 </div>
             </div>
         </aside>

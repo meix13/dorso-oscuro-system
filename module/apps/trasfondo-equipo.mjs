@@ -260,7 +260,7 @@ export class TrasfondoEquipoApp extends BaseApplication {
             }).browse();
         });
 
-        // Ver imagen grande
+        // Ver imagen grande (al hacer clic en la imagen o en el botón expandir)
         html.find(".btn-ver-imagen").on("click", (ev) => {
             ev.preventDefault();
             const src = this.actor.system?.imagenCuerpoCompleto || this.actor.img;
@@ -271,32 +271,14 @@ export class TrasfondoEquipoApp extends BaseApplication {
             }
         });
 
-        // Cambiar imagen del Token (FilePicker)
-        html.find(".btn-cambiar-token").on("click", (ev) => {
+        // Ver Token en grande (solo lectura)
+        html.find(".btn-ver-token").on("click", (ev) => {
             ev.preventDefault();
-            if (!this.actor.isOwner && !game.user?.isGM) return;
-            const FilePickerClass =
-                foundry.applications?.apps?.FilePicker?.implementation ??
-                (typeof FilePicker !== "undefined" ? FilePicker : globalThis.FilePicker);
-            if (!FilePickerClass) return;
-            new FilePickerClass({
-                type: "image",
-                current: this.actor.prototypeToken?.texture?.src || this.actor.img || "",
-                callback: async (path) => {
-                    await this.actor.update({ "prototypeToken.texture.src": path });
-                }
-            }).browse();
-        });
-
-        // Abrir configuración completa del Prototype Token
-        html.find(".btn-config-token").on("click", (ev) => {
-            ev.preventDefault();
-            if (!this.actor.isOwner && !game.user?.isGM) return;
-            const ProtoConfig =
-                foundry.applications?.sheets?.PrototypeTokenConfig ??
-                CONFIG?.Token?.prototypeSheetClass;
-            if (ProtoConfig) {
-                new ProtoConfig({ prototype: this.actor.prototypeToken }).render(true);
+            const src = this.actor.prototypeToken?.texture?.src || this.actor.img;
+            if (!src) return;
+            const PopoutClass = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
+            if (PopoutClass) {
+                new PopoutClass({ src, window: { title: `Token — ${this.actor.name}` }, uuid: this.actor.uuid }).render(true);
             }
         });
 
