@@ -4292,3 +4292,301 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     color: #7c2020;
     opacity: 0.82;
 }
+
+
+/* ==========================================================================
+   RELOJ VINTAGE DE MISTERIO (SINCRONIZADO PARA TODA LA MESA)
+   ========================================================================== */
+
+#do-reloj-vintage {
+    position: fixed;
+    top: 14px;
+    right: 326px;
+    z-index: 65;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+    pointer-events: all;
+    user-select: none;
+    font-family: 'Kalam', cursive;
+}
+
+.do-clk-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 6px 7px;
+    border-radius: 999px;
+    background:
+        linear-gradient(180deg, rgba(32, 23, 17, 0.94) 0%, rgba(16, 11, 8, 0.96) 100%);
+    border: 1.5px solid rgba(208, 163, 94, 0.72);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 232, 185, 0.22),
+        0 0 14px rgba(180, 128, 52, 0.16);
+    cursor: grab;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.do-clk-main:active {
+    cursor: grabbing;
+}
+
+#do-reloj-vintage.is-running .do-clk-main {
+    border-color: rgba(240, 187, 102, 0.92);
+    box-shadow:
+        0 10px 26px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 232, 185, 0.25),
+        0 0 18px rgba(217, 138, 71, 0.28);
+}
+
+.do-clk-dial-wrap {
+    width: 48px;
+    height: 48px;
+    flex: 0 0 48px;
+    border-radius: 50%;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.6));
+}
+
+.do-clk-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.do-clk-tick-h {
+    stroke: #362210;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.do-clk-tick-m {
+    stroke: rgba(54, 34, 16, 0.42);
+    stroke-width: 0.9;
+}
+
+.do-clk-num {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    fill: #2b1a0c;
+}
+
+.do-clk-hand-hour {
+    stroke: #1f1309;
+    stroke-width: 3.4;
+    stroke-linecap: round;
+}
+
+.do-clk-hand-min {
+    stroke: #2c1b0e;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.do-clk-hand-sec {
+    stroke: #9e2429;
+    stroke-width: 1.1;
+    stroke-linecap: round;
+}
+
+.do-clk-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    line-height: 1;
+    min-width: 78px;
+}
+
+.do-clk-digital {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #f6e7c6;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+}
+
+.do-clk-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 3px;
+    font-size: 10.5px;
+    color: #c9b28a;
+    font-family: var(--font-primary, sans-serif);
+}
+
+.do-clk-period i {
+    color: #e3be7a;
+    margin-right: 2px;
+}
+
+.do-clk-speed-badge {
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: rgba(255, 255, 255, 0.08);
+    color: #c2b39c;
+    border: 1px solid rgba(208, 163, 94, 0.3);
+}
+
+#do-reloj-vintage.is-running .do-clk-speed-badge {
+    background: rgba(158, 36, 41, 0.75);
+    color: #fff6e8;
+    border-color: rgba(240, 187, 102, 0.75);
+}
+
+/* Botones rápidos del Máster al lado del reloj */
+.do-clk-gm-quick {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-left: 6px;
+    border-left: 1px solid rgba(208, 163, 94, 0.28);
+}
+
+.do-clk-btn-play,
+.do-clk-btn-gear {
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(208, 163, 94, 0.55);
+    background: rgba(255, 244, 220, 0.09);
+    color: #f3d79e;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.do-clk-btn-play:hover,
+.do-clk-btn-gear:hover {
+    background: rgba(208, 163, 94, 0.26);
+    color: #fff8ea;
+    border-color: #f0ab67;
+}
+
+.do-clk-btn-play.is-playing {
+    background: #9e2429;
+    border-color: #f0ab67;
+    color: #fff8f0;
+}
+
+.do-clk-btn-gear.is-open {
+    background: rgba(208, 163, 94, 0.34);
+    border-color: #f0ab67;
+}
+
+/* Panel desplegable de control del Máster */
+.do-clk-panel {
+    width: 282px;
+    padding: 11px 12px 9px;
+    border-radius: 10px;
+    background:
+        linear-gradient(180deg, rgba(28, 20, 15, 0.96) 0%, rgba(16, 11, 8, 0.97) 100%);
+    border: 1.5px solid rgba(208, 163, 94, 0.65);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    font-family: var(--font-primary, sans-serif);
+    color: #efe2c8;
+}
+
+.do-clk-panel-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.do-clk-panel-lbl {
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #d6b272;
+}
+
+.do-clk-btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.do-clk-chip {
+    flex: 1 1 auto;
+    min-width: 44px;
+    height: 26px;
+    padding: 0 7px;
+    border-radius: 5px;
+    border: 1px solid rgba(208, 163, 94, 0.38);
+    background: rgba(255, 245, 224, 0.07);
+    color: #efe2c8;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    width: auto;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.do-clk-chip:hover {
+    background: rgba(208, 163, 94, 0.24);
+    border-color: #f0ab67;
+}
+
+.do-clk-chip.is-active,
+.do-clk-chip.is-accent {
+    background: #9e2429;
+    border-color: #f0ab67;
+    color: #fff8f0;
+}
+
+.do-clk-set-time-wrap {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.do-clk-time-input {
+    flex: 1 1 auto;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(208, 163, 94, 0.45);
+    background: rgba(255, 248, 232, 0.1);
+    color: #fff6e5;
+    font-family: Georgia, serif;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.do-clk-panel-foot {
+    border-top: 1px solid rgba(208, 163, 94, 0.2);
+    padding-top: 6px;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.do-clk-link-btn {
+    background: transparent;
+    border: none;
+    color: #bfa985;
+    font-size: 11.5px;
+    cursor: pointer;
+    padding: 2px 4px;
+    width: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.do-clk-link-btn:hover {
+    color: #f6d598;
+}

@@ -13,6 +13,7 @@ import { MercaderPapeleraSheet } from "./sheets/mercader-papelera-sheet.mjs";
 import { abrirDialogoSolicitarTirada, inicializarSistemaTiradasSolicitadas } from "./apps/solicitar-tirada.mjs";
 import { importarEquipoComunEnMundo } from "./data/equipo-comun.mjs";
 import { inicializarPizarraInvestigacion, abrirConfiguradorPizarra } from "./apps/pizarra-investigacion.mjs";
+import { inicializarRelojVintage } from "./apps/reloj-vintage.mjs";
 
 
 
@@ -117,8 +118,9 @@ Hooks.once('init', async function() {
         makeDefault: true
     });
 
-    // Inicializar Pizarra de Investigación por escena
+    // Inicializar Pizarra de Investigación y Reloj Vintage por mundo
     inicializarPizarraInvestigacion();
+    inicializarRelojVintage();
     globalThis.dorsoOscuroAbrirPizarra = abrirConfiguradorPizarra;
 
     await foundry.applications.handlebars.loadTemplates([
