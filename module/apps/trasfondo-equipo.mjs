@@ -9,6 +9,16 @@ function stripHtmlToPlain(html) {
     return (tmp.textContent || "").replace(/\s+/g, " ").trim();
 }
 
+function esAtaqueDesarmado(item) {
+    if (!item || item.type !== "arma") return false;
+    const norm = String(item.name || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    return /\b(puno|punos|punetazo|punetazos|patada|patadas|desarmado|golpe desarmado|ataque desarmado|cuerpo a cuerpo)\b/.test(norm);
+}
+
 /**
  * Ventana independiente para editar el trasfondo del personaje con editor enriquecido.
  */
@@ -153,10 +163,11 @@ export class TrasfondoEquipoApp extends BaseApplication {
         const isOwner = Boolean(actor.isOwner || game.user?.isGM);
 
         const imagenCuerpo = sys.imagenCuerpoCompleto || actor.img || "icons/svg/mystery-man.svg";
+        const imagenToken = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
         const subParts = [sys.ocupacion, sys.procedencia].filter(Boolean);
 
         const objetosEquipo = actor.items
-            .filter((i) => i.type === "objeto" || i.type === "arma")
+            .filter((i) => (i.type === "objeto" || i.type === "arma") && !esAtaqueDesarmado(i))
             .sort((a, b) => a.name.localeCompare(b.name, "es"))
             .map((item) => {
                 const qty = Math.max(1, Number(item.system?.cantidad || 1));
@@ -191,6 +202,7 @@ export class TrasfondoEquipoApp extends BaseApplication {
             actor,
             isOwner,
             imagenCuerpo,
+            imagenToken,
             subtituloPersonaje: subParts.join(" · "),
             esTabEquipo: this.activeTab === "equipo",
             esTabTrasfondo: this.activeTab === "trasfondo",
@@ -245,6 +257,35 @@ export class TrasfondoEquipoApp extends BaseApplication {
             const PopoutClass = foundry.applications?.apps?.ImagePopout ?? globalThis.ImagePopout;
             if (PopoutClass) {
                 new PopoutClass({ src, window: { title: this.actor.name }, uuid: this.actor.uuid }).render(true);
+            }
+        });
+
+        // Cambiar imagen del Token (FilePicker)
+        html.find(".btn-cambiar-token").on("click", (ev) => {
+            ev.preventDefault();
+            if (!this.actor.isOwner && !game.user?.isGM) return;
+            const FilePickerClass =
+                foundry.applications?.apps?.FilePicker?.implementation ??
+                (typeof FilePicker !== "undefined" ? FilePicker : globalThis.FilePicker);
+            if (!FilePickerClass) return;
+            new FilePickerClass({
+                type: "image",
+                current: this.actor.prototypeToken?.texture?.src || this.actor.img || "",
+                callback: async (path) => {
+                    await this.actor.update({ "prototypeToken.texture.src": path });
+                }
+            }).browse();
+        });
+
+        // Abrir configuración completa del Prototype Token
+        html.find(".btn-config-token").on("click", (ev) => {
+            ev.preventDefault();
+            if (!this.actor.isOwner && !game.user?.isGM) return;
+            const ProtoConfig =
+                foundry.applications?.sheets?.PrototypeTokenConfig ??
+                CONFIG?.Token?.prototypeSheetClass;
+            if (ProtoConfig) {
+                new ProtoConfig({ prototype: this.actor.prototypeToken }).render(true);
             }
         });
 

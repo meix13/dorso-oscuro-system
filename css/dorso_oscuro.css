@@ -3751,3 +3751,96 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     text-align: center;
     line-height: 1.15;
 }
+
+
+/* ---------- TARJETA DE TOKEN EN COLUMNA IZQUIERDA ---------- */
+
+.do-te-token-card {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1.5px solid rgba(58, 38, 22, 0.52);
+    border-radius: 8px;
+    background: rgba(255, 249, 236, 0.48);
+    box-shadow: inset 0 1px 8px rgba(45, 28, 14, 0.14);
+}
+
+.do-te-token-preview {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    border-radius: 50%;
+    border: 2px solid rgba(58, 38, 22, 0.72);
+    background: rgba(24, 16, 10, 0.12);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.do-te-token-preview.is-editable {
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.do-te-token-preview.is-editable:hover {
+    transform: scale(1.05);
+    border-color: #8b0000;
+}
+
+.do-te-token-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: none !important;
+}
+
+.do-te-token-meta {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.do-te-token-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: #2b1a0e;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    line-height: 1.1;
+}
+
+.do-te-token-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.do-te-mini-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 5px;
+    border: 1px solid rgba(58, 38, 22, 0.55);
+    background: rgba(244, 234, 210, 0.85);
+    color: #24160b;
+    font-family: 'Kalam', cursive;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.15;
+    cursor: pointer;
+    width: auto;
+    transition: background 0.14s ease, color 0.14s ease;
+}
+
+.do-te-mini-pill:hover {
+    background: #3d2616;
+    color: #f8eed8;
+}

@@ -138,16 +138,16 @@
                 </div>
             </section>
 
-            {{!-- PIE: Armas y Notas --}}
+            {{!-- PIE: Ataques y Notas --}}
             <footer class="sheet-footer flexrow">
 
                 <div class="footer-box armas flexcol">
-                    <h3><i class="fas fa-briefcase"></i> Inventario</h3>
+                    <h3><i class="fas fa-fist-raised"></i> Ataques</h3>
 
                     <div class="parchment-panel">
                         <ul class="skills-list inventory-list flexcol">
 
-                            {{!-- Listado de Armas --}}
+                            {{!-- Listado de Armas y Ataques --}}
                             {{#each armas as |item|}}
                             <li class="item inventory-row flexrow" data-item-id="{{item._id}}">
                                 <div class="inventory-main flexrow">
@@ -172,33 +172,9 @@
                             </li>
                             {{/each}}
 
-                            {{!-- Listado de Objetos --}}
-                            {{#each objetos as |item|}}
-                            <li class="item inventory-row flexrow" data-item-id="{{item._id}}">
-                                <div class="inventory-main flexrow">
-                                    <img src="{{item.img}}" class="inventory-thumb">
-                                    <span class="inventory-name">{{item.name}}</span>
-                                    <span class="inventory-tag tag-object">Objeto</span>
-                                </div>
-
-                                <div class="item-controls inventory-actions flexrow">
-                                    <a class="item-edit" title="Ver Ficha">
-                                        <i class="fas fa-eye"></i>
-                                    </a>
-                                    {{#if @root.user.isGM}}
-                                    <a class="item-delete" title="Borrar Objeto">
-                                        <i class="fas fa-trash"></i>
-                                    </a>
-                                    {{/if}}
-                                </div>
-                            </li>
-                            {{/each}}
-
-                            {{!-- Mensaje si el inventario está vacío --}}
+                            {{!-- Mensaje si no tiene ataques --}}
                             {{#unless armas.length}}
-                            {{#unless objetos.length}}
-                            <div class="empty-placeholder">Inventario vacío...</div>
-                            {{/unless}}
+                            <div class="empty-placeholder">Sin ataques disponibles...</div>
                             {{/unless}}
 
                         </ul>
