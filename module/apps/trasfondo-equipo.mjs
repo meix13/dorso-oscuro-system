@@ -16,7 +16,7 @@ function esAtaqueDesarmado(item) {
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
-    return /\b(puno|punos|punetazo|punetazos|patada|patadas|desarmado|golpe desarmado|ataque desarmado|cuerpo a cuerpo)\b/.test(norm);
+    return /\b(sin armas|puno|punos|punetazo|punetazos|patada|patadas|desarmado|golpe desarmado|ataque desarmado|cuerpo a cuerpo)\b/.test(norm);
 }
 
 /**

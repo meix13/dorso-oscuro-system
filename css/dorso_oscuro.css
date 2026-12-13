@@ -487,7 +487,7 @@ form.mystery-paper-theme {
 .mystery-paper-theme .skills-grid {
     display: flex;
     gap: 24px;
-    margin-bottom: 22px;
+    margin-bottom: 12px;
 }
 
 .mystery-paper-theme .skill-column {
@@ -658,6 +658,7 @@ form.mystery-paper-theme {
 }
 
 .mystery-paper-theme .footer-box h3 {
+    flex: 0 0 auto !important;
     font-family: 'Kalam', cursive;
     font-size: 20px;
     color: #2c1e14;
@@ -691,9 +692,11 @@ form.mystery-paper-theme {
     gap: 4px;
     overflow-y: auto;
     flex: 1;
+    justify-content: flex-start;
 }
 
 .mystery-paper-theme .inventory-row {
+    flex: 0 0 auto !important;
     display: flex;
     align-items: center;
     justify-content: space-between;
