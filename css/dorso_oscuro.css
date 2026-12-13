@@ -4386,8 +4386,8 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
 }
 
 .do-clk-hand-sec {
-    stroke: #9e2429;
-    stroke-width: 1.1;
+    stroke: #c4282f;
+    stroke-width: 1.8;
     stroke-linecap: round;
 }
 
@@ -4401,11 +4401,20 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
 
 .do-clk-digital {
     font-family: Georgia, "Times New Roman", serif;
-    font-size: 23px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     color: #f6e7c6;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+    display: flex;
+    align-items: baseline;
+}
+
+.do-clk-digital-sec {
+    font-size: 13px;
+    color: #d6b272;
+    margin-left: 1px;
+    opacity: 0.9;
 }
 
 .do-clk-sub {

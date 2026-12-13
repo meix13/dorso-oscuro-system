@@ -2,6 +2,7 @@
 
 const SYSTEM_ID = "dorso_oscuro";
 const SETTING_KEY = "relojEstado";
+const ENABLED_SETTING_KEY = "relojHabilitado";
 const WIDGET_ID = "do-reloj-vintage";
 const POS_STORAGE_KEY = "do_reloj_vintage_pos";
 
@@ -16,10 +17,19 @@ const DEFAULT_STATE = {
 let _tickTimer = null;
 let _panelOpen = false;
 
+function isClockSystemEnabled() {
+    try {
+        return Boolean(game.settings.get(SYSTEM_ID, ENABLED_SETTING_KEY));
+    } catch {
+        return true;
+    }
+}
+
 function getClockState() {
     try {
         const raw = game.settings.get(SYSTEM_ID, SETTING_KEY);
-        return foundry.utils.mergeObject(foundry.utils.deepClone(DEFAULT_STATE), raw || {});
+        const parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+        return foundry.utils.mergeObject(foundry.utils.deepClone(DEFAULT_STATE), parsed || {});
     } catch {
         return foundry.utils.deepClone(DEFAULT_STATE);
     }
@@ -42,6 +52,12 @@ function formatHHMM(totalSeconds) {
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
 }
 
+function formatSS(totalSeconds) {
+    const whole = Math.floor(totalSeconds);
+    const s = whole % 60;
+    return `:${String(s).padStart(2, "0")}`;
+}
+
 function getDayPeriod(totalSeconds) {
     const h = Math.floor(totalSeconds / 3600) % 24;
     if (h >= 0 && h < 6) return { icon: "fa-moon", label: "Madrugada" };
@@ -56,7 +72,8 @@ async function updateClockState(updater) {
     const current = getClockState();
     const nowSec = computeCurrentSeconds(current);
     const next = updater(current, nowSec);
-    await game.settings.set(SYSTEM_ID, SETTING_KEY, next);
+    await game.settings.set(SYSTEM_ID, SETTING_KEY, JSON.stringify(next));
+    renderRelojVintage();
 }
 
 function loadSavedPos() {
@@ -135,8 +152,10 @@ function updateClockVisuals(widget, state) {
     if (mHand) mHand.setAttribute("transform", `rotate(${mDeg.toFixed(2)} 50 50)`);
     if (sHand) sHand.setAttribute("transform", `rotate(${sDeg.toFixed(2)} 50 50)`);
 
-    const digitalEl = widget.querySelector(".do-clk-digital");
+    const digitalEl = widget.querySelector(".do-clk-digital-hm");
     if (digitalEl) digitalEl.textContent = formatHHMM(sec);
+    const secEl = widget.querySelector(".do-clk-digital-sec");
+    if (secEl) secEl.textContent = formatSS(sec);
 
     const period = getDayPeriod(sec);
     const periodEl = widget.querySelector(".do-clk-period");
@@ -156,10 +175,14 @@ function startTicker() {
     _tickTimer = setInterval(() => {
         const widget = document.getElementById(WIDGET_ID);
         if (!widget) return;
+        if (!isClockSystemEnabled()) {
+            widget.remove();
+            return;
+        }
         const state = getClockState();
         if (!state.visible) return;
         updateClockVisuals(widget, state);
-    }, 250);
+    }, 200);
 }
 
 export function renderRelojVintage() {
@@ -168,7 +191,7 @@ export function renderRelojVintage() {
 
     let widget = document.getElementById(WIDGET_ID);
 
-    if (!state.visible) {
+    if (!isClockSystemEnabled() || !state.visible) {
         widget?.remove();
         return;
     }
@@ -249,7 +272,9 @@ export function renderRelojVintage() {
                 ${buildDialSvg()}
             </div>
             <div class="do-clk-readout">
-                <div class="do-clk-digital">${curHHMM}</div>
+                <div class="do-clk-digital">
+                    <span class="do-clk-digital-hm">${curHHMM}</span><span class="do-clk-digital-sec">${formatSS(computeCurrentSeconds(state))}</span>
+                </div>
                 <div class="do-clk-sub">
                     <span class="do-clk-period"></span>
                     <span class="do-clk-speed-badge"></span>
@@ -365,12 +390,22 @@ export function renderRelojVintage() {
 }
 
 export function inicializarRelojVintage() {
+    game.settings.register(SYSTEM_ID, ENABLED_SETTING_KEY, {
+        name: "Activar Reloj Vintage de Partida",
+        hint: "Muestra el reloj vintage sincronizado en una esquina para toda la mesa. Si se desactiva, se oculta por completo.",
+        scope: "world",
+        config: true,
+        type: Boolean,
+        default: true,
+        onChange: () => renderRelojVintage()
+    });
+
     game.settings.register(SYSTEM_ID, SETTING_KEY, {
         name: "Estado del Reloj Vintage",
         scope: "world",
         config: false,
-        type: Object,
-        default: DEFAULT_STATE,
+        type: String,
+        default: JSON.stringify(DEFAULT_STATE),
         onChange: () => renderRelojVintage()
     });
 
