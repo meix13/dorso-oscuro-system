@@ -3638,6 +3638,16 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
 }
 
 .do-editor-trasfondo-form {
+    background-image: url('../assets/fondo_ficha.webp');
+    background-size: cover;
+    background-position: center;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Kalam', cursive;
+    color: #1a1a1a;
+    box-sizing: border-box;
     padding: 18px 22px !important;
     gap: 10px;
 }

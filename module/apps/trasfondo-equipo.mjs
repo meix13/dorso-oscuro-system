@@ -71,16 +71,27 @@ export class EditorTrasfondoApp extends BaseApplication {
             this.close();
         });
 
-        html.find("form.do-editor-trasfondo-form").on("submit", async (ev) => {
+        html.find(".btn-guardar-trasfondo").on("click", async (ev) => {
             ev.preventDefault();
-            const editorEl = root.querySelector("prose-mirror[name='trasfondo']");
-            const nuevoHtml = editorEl ? (editorEl.value ?? "") : "";
-            await this.actor.update({ "system.trasfondo": nuevoHtml });
-            ui.notifications?.info(`Trasfondo de ${this.actor.name} guardado.`);
-            await this.close();
-            if (this.parentApp?.rendered) {
-                this.parentApp.activeTab = "trasfondo";
-                this.parentApp.render(false);
+            const btn = ev.currentTarget;
+            btn.disabled = true;
+            try {
+                const editorEl = root.querySelector("prose-mirror[name='trasfondo']");
+                const pmContent = editorEl?.querySelector?.(".editor-content.ProseMirror, .ProseMirror");
+                const nuevoHtml =
+                    (typeof editorEl?.value === "string" && editorEl.value.length > 0)
+                        ? editorEl.value
+                        : (pmContent ? pmContent.innerHTML : (editorEl?.value ?? ""));
+                await this.actor.update({ "system.trasfondo": nuevoHtml });
+                ui.notifications?.info(`Trasfondo de ${this.actor.name} guardado.`);
+                await this.close();
+                if (this.parentApp?.rendered) {
+                    this.parentApp.activeTab = "trasfondo";
+                    this.parentApp.currentPage = 0;
+                    this.parentApp.render(false);
+                }
+            } finally {
+                btn.disabled = false;
             }
         });
     }
