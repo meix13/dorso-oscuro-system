@@ -3954,3 +3954,341 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     gap: 8px;
     flex: 0 0 auto;
 }
+
+
+/* ==========================================================================
+   PIZARRA DE INVESTIGACIÓN (ESCENA INTERACTIVA DE EXPEDIENTES A4)
+   ========================================================================== */
+
+#do-pizarra-investigacion {
+    position: fixed;
+    inset: 0;
+    z-index: 15;
+    background-color: #2b1d12;
+    background-size: cover;
+    background-position: center;
+    overflow: hidden;
+    pointer-events: all;
+    font-family: 'Kalam', cursive;
+}
+
+.do-piz-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% 35%, rgba(255, 224, 172, 0.08) 0%, rgba(12, 8, 5, 0.45) 75%, rgba(5, 3, 2, 0.72) 100%);
+    box-shadow: inset 0 0 0 14px rgba(34, 21, 11, 0.85), inset 0 0 28px rgba(0, 0, 0, 0.85);
+}
+
+/* Cabecera con título escrito a mano en papel pegado con celo */
+.do-piz-header {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 4;
+    pointer-events: none;
+}
+
+.do-piz-title-paper {
+    position: relative;
+    padding: 8px 34px 7px;
+    background:
+        linear-gradient(160deg, #f3e8cf 0%, #e4d3ae 65%, #d6c096 100%);
+    border: 1px solid rgba(72, 48, 24, 0.55);
+    border-radius: 3px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.52), inset 0 0 18px rgba(92, 64, 34, 0.22);
+    transform: rotate(-0.8deg);
+    text-align: center;
+}
+
+.do-piz-tape {
+    position: absolute;
+    top: -10px;
+    width: 48px;
+    height: 18px;
+    background: rgba(244, 232, 198, 0.62);
+    border-left: 1px dashed rgba(110, 86, 52, 0.45);
+    border-right: 1px dashed rgba(110, 86, 52, 0.45);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.28);
+}
+
+.do-piz-tape-l {
+    left: 16px;
+    transform: rotate(-14deg);
+}
+
+.do-piz-tape-r {
+    right: 16px;
+    transform: rotate(12deg);
+}
+
+.do-piz-title {
+    margin: 0 !important;
+    border: none !important;
+    font-family: 'Kalam', cursive;
+    font-size: clamp(22px, 2.4vw, 34px);
+    font-weight: 700;
+    color: #24140a;
+    line-height: 1.08;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.do-piz-subtitle {
+    font-size: 13px;
+    font-weight: 700;
+    color: #6b1d1d;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 2px;
+}
+
+/* Barra flotante discreta del GM (arriba a la izquierda/centro-derecha sin pisar sidebar) */
+.do-piz-gm-bar {
+    position: absolute;
+    top: 18px;
+    right: 330px;
+    z-index: 8;
+    display: flex;
+    gap: 6px;
+    padding: 5px 7px;
+    border-radius: 8px;
+    background: rgba(20, 14, 10, 0.84);
+    border: 1px solid rgba(217, 138, 71, 0.55);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+}
+
+.do-piz-gm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 5px;
+    border: 1px solid rgba(217, 138, 71, 0.4);
+    background: rgba(255, 248, 232, 0.08);
+    color: #f3e4cc;
+    font-family: var(--font-primary, sans-serif);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    width: auto;
+    transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.do-piz-gm-btn:hover {
+    background: rgba(217, 138, 71, 0.25);
+    border-color: #f0ab67;
+}
+
+.do-piz-gm-btn.is-active {
+    background: #9e2429;
+    border-color: #f0ab67;
+    color: #fff;
+}
+
+/* Capa SVG de hilos rojos */
+.do-piz-threads-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 6;
+    pointer-events: none;
+}
+
+.do-piz-thread-line {
+    fill: none;
+    stroke: #b91c1c;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+}
+
+.do-piz-thread-line.is-clickable {
+    pointer-events: stroke;
+    cursor: pointer;
+}
+
+.do-piz-thread-line.is-clickable:hover {
+    stroke: #f87171;
+    stroke-width: 4;
+}
+
+/* Escenario de folios A4 */
+.do-piz-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+}
+
+.do-piz-empty {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 16px 26px;
+    border-radius: 8px;
+    background: rgba(244, 234, 210, 0.92);
+    color: #2b1a0e;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* Folio A4 de cada personaje */
+.do-piz-folio {
+    position: absolute;
+    width: 228px;
+    min-height: 318px;
+    padding: 16px 13px 10px;
+    box-sizing: border-box;
+    background-color: #eadcc0;
+    background-image: url('../assets/fondo_ficha.webp');
+    background-size: cover;
+    border: 1px solid rgba(72, 48, 24, 0.52);
+    border-radius: 2px;
+    box-shadow:
+        0 12px 28px rgba(0, 0, 0, 0.58),
+        0 2px 6px rgba(0, 0, 0, 0.38),
+        inset 0 0 22px rgba(72, 48, 24, 0.2);
+    transform: rotate(var(--do-rot, 0deg));
+    transition: transform 0.18s ease, box-shadow 0.18s ease, z-index 0s;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.do-piz-folio:hover {
+    transform: rotate(0deg) scale(1.04);
+    box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.72),
+        0 0 0 2px rgba(158, 36, 41, 0.65);
+    z-index: 9;
+}
+
+.do-piz-folio.is-dragging {
+    cursor: grabbing;
+    transform: rotate(0deg) scale(1.05);
+    z-index: 12;
+}
+
+.do-piz-folio.is-thread-origin {
+    box-shadow: 0 0 0 3px #dc2626, 0 14px 34px rgba(220, 38, 38, 0.45);
+}
+
+/* Chincheta roja realista */
+.do-piz-pin {
+    position: absolute;
+    top: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f87171 0%, #b91c1c 58%, #6b0f0f 100%);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.55), inset 0 1px 2px rgba(255, 255, 255, 0.45);
+    z-index: 4;
+}
+
+.do-piz-folio-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 6px;
+    border-bottom: 1.5px solid rgba(72, 48, 24, 0.45);
+    padding-bottom: 4px;
+}
+
+.do-piz-case-stamp {
+    font-family: monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: rgba(139, 0, 0, 0.85);
+    border: 1px solid rgba(139, 0, 0, 0.55);
+    padding: 0 5px;
+    border-radius: 2px;
+    margin-bottom: 2px;
+}
+
+.do-piz-folio-name {
+    margin: 0 !important;
+    border: none !important;
+    font-size: 18px;
+    font-weight: 700;
+    color: #1f130a;
+    line-height: 1.1;
+}
+
+/* Fotografía de cuerpo completo sujeta al folio */
+.do-piz-photo-wrap {
+    position: relative;
+    width: 100%;
+    height: 162px;
+    padding: 4px;
+    box-sizing: border-box;
+    background: #f5eedb;
+    border: 1px solid rgba(58, 38, 22, 0.45);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.do-piz-clip {
+    position: absolute;
+    top: -4px;
+    right: 12px;
+    width: 10px;
+    height: 22px;
+    border: 2px solid #5c636b;
+    border-radius: 6px;
+    background: transparent;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+    z-index: 3;
+}
+
+.do-piz-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: top center;
+    border: none !important;
+    background: rgba(34, 24, 16, 0.08);
+}
+
+.do-piz-meta {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #5b1818;
+    text-align: center;
+    line-height: 1.2;
+}
+
+.do-piz-summary {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+    color: #26190e;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1 1 auto;
+}
+
+.do-piz-folio-foot {
+    padding-top: 4px;
+    border-top: 1px dashed rgba(72, 48, 24, 0.32);
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #7c2020;
+    opacity: 0.82;
+}

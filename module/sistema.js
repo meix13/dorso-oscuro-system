@@ -12,6 +12,7 @@ import { FichaMesaSheet } from "./sheets/ficha-mesa-sheet.mjs";
 import { MercaderPapeleraSheet } from "./sheets/mercader-papelera-sheet.mjs";
 import { abrirDialogoSolicitarTirada, inicializarSistemaTiradasSolicitadas } from "./apps/solicitar-tirada.mjs";
 import { importarEquipoComunEnMundo } from "./data/equipo-comun.mjs";
+import { inicializarPizarraInvestigacion, abrirConfiguradorPizarra } from "./apps/pizarra-investigacion.mjs";
 
 
 
@@ -115,6 +116,10 @@ Hooks.once('init', async function() {
         types: ["monstruo"],
         makeDefault: true
     });
+
+    // Inicializar Pizarra de Investigación por escena
+    inicializarPizarraInvestigacion();
+    globalThis.dorsoOscuroAbrirPizarra = abrirConfiguradorPizarra;
 
     await foundry.applications.handlebars.loadTemplates([
         "systems/dorso_oscuro/templates/parts/skill-list.hbs",
