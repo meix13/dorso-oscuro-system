@@ -45,6 +45,11 @@
                 <button type="button" class="do-te-tab-btn {{#if esTabTrasfondo}}is-active{{/if}}" data-tab="trasfondo">
                     <i class="fas fa-book-open"></i> Trasfondo
                 </button>
+                {{#if isOwner}}
+                <button type="button" class="do-te-btn btn-abrir-ficha" style="margin-left:auto;" title="Abrir ficha del personaje (o traerla al frente)">
+                    <i class="fas fa-id-card"></i> Ficha
+                </button>
+                {{/if}}
             </nav>
 
             <div class="do-te-content">

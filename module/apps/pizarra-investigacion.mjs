@@ -177,8 +177,12 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
                 </div>
                 ${metaLine ? `<div class="do-piz-meta">${escapeHtml(metaLine)}</div>` : ""}
                 <p class="do-piz-summary">${escapeHtml(summary)}</p>
-                <div class="do-piz-folio-foot">
-                    <span><i class="fas fa-book-open"></i> Ver expediente</span>
+                <div class="do-piz-folio-foot ${actor.isOwner || isGM ? "has-owner-actions" : ""}">
+                    ${actor.isOwner || isGM
+                        ? `<button type="button" class="do-piz-foot-btn is-sheet" data-piz-open="sheet"><i class="fas fa-id-card"></i> Ficha</button>
+                           <button type="button" class="do-piz-foot-btn is-lore" data-piz-open="trasfondo"><i class="fas fa-book-open"></i> Trasfondo / Equipo</button>`
+                        : `<span><i class="fas fa-book-open"></i> Ver expediente</span>`
+                    }
                 </div>
             </article>`;
         })
@@ -232,6 +236,7 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
         if (isGM) {
             folioEl.addEventListener("pointerdown", (ev) => {
                 if (ev.button !== 0 || _redThreadMode) return;
+                if (ev.target.closest("[data-piz-open]")) return;
                 moved = false;
                 const startX = ev.clientX;
                 const startY = ev.clientY;
@@ -309,9 +314,26 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
                 return;
             }
 
-            // Abrir Trasfondo y Equipo del personaje
+            // Abrir Ficha o Trasfondo y Equipo del personaje
             const actor = game.actors.get(actorId);
             if (!actor) return;
+            const actionBtn = ev.target.closest("[data-piz-open]");
+            const openKind = actionBtn?.dataset?.pizOpen || "trasfondo";
+
+            if (openKind === "sheet" && (actor.isOwner || game.user.isGM)) {
+                const sheet = actor.sheet;
+                if (sheet) {
+                    if (sheet.rendered) {
+                        if (typeof sheet.bringToFront === "function") sheet.bringToFront();
+                        else if (typeof sheet.bringToTop === "function") sheet.bringToTop();
+                        else sheet.render(true, { focus: true });
+                    } else {
+                        sheet.render(true, { focus: true });
+                    }
+                }
+                return;
+            }
+
             if (actor.isOwner || actor.testUserPermission?.(game.user, "OBSERVER") || game.user.isGM) {
                 TrasfondoEquipoApp.abrirParaActor(actor, "trasfondo");
             } else {

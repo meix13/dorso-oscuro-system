@@ -322,6 +322,20 @@ export class TrasfondoEquipoApp extends BaseApplication {
             await item.delete();
         });
 
+        // Abrir ficha normal del personaje (o traerla al frente si ya está abierta)
+        html.find(".btn-abrir-ficha").on("click", (ev) => {
+            ev.preventDefault();
+            const sheet = this.actor?.sheet;
+            if (!sheet) return;
+            if (sheet.rendered) {
+                if (typeof sheet.bringToFront === "function") sheet.bringToFront();
+                else if (typeof sheet.bringToTop === "function") sheet.bringToTop();
+                else sheet.render(true, { focus: true });
+            } else {
+                sheet.render(true, { focus: true });
+            }
+        });
+
         // Botón "+ Catálogo" (añadir objeto común en 1 clic)
         html.find(".btn-abrir-catalogo").on("click", (ev) => {
             ev.preventDefault();
