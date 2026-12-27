@@ -142,7 +142,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 45.5,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/palacio_real.jpg",
         icon: "fa-crown"
     },
     {
@@ -154,7 +154,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 55.5,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/ayuntamiento_oslo.jpg",
         icon: "fa-landmark"
     },
     {
@@ -166,7 +166,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 60.5,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/fortaleza_akershus.jpg",
         icon: "fa-chess-rook"
     },
     {
@@ -178,7 +178,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 48.0,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/catedral_oslo.jpg",
         icon: "fa-place-of-worship"
     },
     {
