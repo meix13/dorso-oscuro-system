@@ -4,6 +4,7 @@ import {
     DEFAULT_OSLO_EMPTY_MAP,
     abrirMapaInteractivo,
     cerrarMapaInteractivo,
+    inicializarSocketMapaInteractivo,
     refrescarMapaInteractivoSiAbierto
 } from "./mapa-interactivo.mjs";
 
@@ -682,6 +683,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
 }
 
 export function inicializarPizarraInvestigacion() {
+    inicializarSocketMapaInteractivo();
+
     Hooks.on("canvasReady", () => {
         renderizarPizarraInvestigacion(canvas?.scene);
     });

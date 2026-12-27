@@ -2,6 +2,7 @@
 // Mapa Interactivo de Oslo para la Pizarra de Investigación (Dorso Oscuro)
 
 const SYSTEM_ID = "dorso_oscuro";
+const SOCKET_CHANNEL = `system.${SYSTEM_ID}`;
 const MODAL_ID = "do-mapa-interactivo";
 const FLAG_KEY = "pizarraMapaData";
 
@@ -180,8 +181,16 @@ function getMergedMapData(scene) {
         };
     });
 
+    const gp = saved.groupPin || {};
+    const groupPin = {
+        visible: typeof gp.visible === "boolean" ? gp.visible : true,
+        xPct: typeof gp.xPct === "number" ? gp.xPct : 48.5,
+        yPct: typeof gp.yPct === "number" ? gp.yPct : 50.5
+    };
+
     return {
         notasEquipo: Boolean(saved.notasEquipo),
+        groupPin,
         locations
     };
 }
@@ -235,6 +244,71 @@ export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Mapa de Oslo") {
     renderModalContent(sc);
 }
 
+export function abrirMapaParaTodos(scene = null) {
+    if (!game.user?.isGM) return;
+    const sc =
+        scene ||
+        game.scenes?.get(_state.sceneId) ||
+        game.scenes?.find((s) => Boolean(s.getFlag(SYSTEM_ID, "pizarraMapa"))) ||
+        canvas?.scene;
+    if (!sc) {
+        ui.notifications?.warn("No se ha encontrado ninguna escena con mapa configurado.");
+        return;
+    }
+    const mapSrc = sc.getFlag(SYSTEM_ID, "pizarraMapa") || DEFAULT_OSLO_EMPTY_MAP;
+    const mapTitle = sc.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Oslo";
+
+    abrirMapaInteractivo(sc, mapSrc, mapTitle);
+    try {
+        game.socket?.emit(SOCKET_CHANNEL, {
+            type: "pizarraMapa",
+            action: "openAll",
+            sceneId: sc.id,
+            mapSrc,
+            mapTitle,
+            senderId: game.user?.id
+        });
+    } catch {}
+    ui.notifications?.info("Mapa interactivo abierto para todos los jugadores.");
+}
+
+export function cerrarMapaParaTodos() {
+    if (!game.user?.isGM) return;
+    cerrarMapaInteractivo();
+    try {
+        game.socket?.emit(SOCKET_CHANNEL, {
+            type: "pizarraMapa",
+            action: "closeAll",
+            senderId: game.user?.id
+        });
+    } catch {}
+}
+
+export function inicializarSocketMapaInteractivo() {
+    Hooks.once("ready", () => {
+        globalThis.dorsoOscuroAbrirMapa = (paraTodos = true) => {
+            if (paraTodos && game.user?.isGM) abrirMapaParaTodos();
+            else {
+                const sc = game.scenes?.find((s) => Boolean(s.getFlag(SYSTEM_ID, "pizarraMapa"))) || canvas?.scene;
+                if (sc) abrirMapaInteractivo(sc, sc.getFlag(SYSTEM_ID, "pizarraMapa") || DEFAULT_OSLO_EMPTY_MAP, sc.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Oslo");
+            }
+        };
+        globalThis.dorsoOscuroCerrarMapa = () => cerrarMapaParaTodos();
+
+        game.socket?.on(SOCKET_CHANNEL, (payload) => {
+            if (!payload || payload.type !== "pizarraMapa") return;
+            if (payload.senderId && payload.senderId === game.user?.id) return;
+
+            if (payload.action === "openAll") {
+                const sc = game.scenes?.get(payload.sceneId) || canvas?.scene;
+                if (sc) abrirMapaInteractivo(sc, payload.mapSrc, payload.mapTitle);
+            } else if (payload.action === "closeAll") {
+                cerrarMapaInteractivo();
+            }
+        });
+    });
+}
+
 export function refrescarMapaInteractivoSiAbierto(scene) {
     const modal = document.getElementById(MODAL_ID);
     if (!modal || !scene || scene.id !== _state.sceneId) return;
@@ -254,10 +328,16 @@ function renderModalContent(scene) {
     // 1. Barra superior
     const gmControlsHtml = isGM
         ? `
+        <button type="button" class="do-map-btn do-map-btn-showall" data-map-act="show-all" title="Abrir este mapa en la pantalla de todos los jugadores">
+            <i class="fas fa-eye"></i> Mostrar a todos
+        </button>
         <button type="button" class="do-map-btn ${_state.gmDrawerOpen ? "is-active" : ""}" data-map-act="toggle-drawer">
             <i class="fas fa-map-pin"></i> Ubicaciones (${visibleLocs.length}/${data.locations.length})
         </button>
-        <button type="button" class="do-map-btn ${_state.moveMode ? "is-active" : ""}" data-map-act="toggle-move" title="Arrastra los pines para recolocarlos">
+        <button type="button" class="do-map-btn ${data.groupPin.visible ? "is-active" : ""}" data-map-act="toggle-group-pin" title="Mostrar u ocultar la chincheta de posición del grupo (arrástrala directamente)">
+            <i class="fas fa-thumbtack"></i> Grupo
+        </button>
+        <button type="button" class="do-map-btn ${_state.moveMode ? "is-active" : ""}" data-map-act="toggle-move" title="Arrastra los pines de ubicación para recolocarlos">
             <i class="fas fa-arrows-alt"></i> Mover pines
         </button>
         <button type="button" class="do-map-btn do-map-btn-blood ${data.notasEquipo ? "is-active" : ""}" data-map-act="toggle-notes">
@@ -374,6 +454,17 @@ function renderModalContent(scene) {
             </div>`
             : "";
 
+    const groupPinHtml = data.groupPin.visible
+        ? `
+        <div class="do-map-group-pin ${isGM ? "is-gm-draggable" : ""}"
+             style="left:${data.groupPin.xPct}%; top:${data.groupPin.yPct}%;"
+             title="${isGM ? "Arrastra esta chincheta para indicar dónde están los jugadores" : "Posición actual del grupo"}">
+            <span class="do-map-group-pulse" aria-hidden="true"></span>
+            <span class="do-map-group-head"><i class="fas fa-thumbtack"></i></span>
+            <span class="do-map-group-label">Grupo</span>
+        </div>`
+        : "";
+
     modal.innerHTML = `
         <div class="do-map-topbar">
             <div class="do-map-topbar-title">
@@ -382,6 +473,12 @@ function renderModalContent(scene) {
             </div>
             <div class="do-map-topbar-actions">
                 ${gmControlsHtml}
+                ${isGM
+                    ? `<button type="button" class="do-map-btn" data-map-act="close-all" title="Cerrar el mapa a todos los jugadores">
+                           <i class="fas fa-eye-slash"></i> Cerrar a todos
+                       </button>`
+                    : ""
+                }
                 <button type="button" class="do-map-btn do-map-btn-danger" data-map-act="close-modal">
                     <i class="fas fa-times"></i> Cerrar
                 </button>
@@ -394,6 +491,7 @@ function renderModalContent(scene) {
                     ${prevNotesHtml}
                     <div class="do-map-pins-layer">
                         ${pinsHtml}
+                        ${groupPinHtml}
                     </div>
                 </div>
                 ${gmDrawerHtml}
@@ -423,6 +521,22 @@ function bindModalEvents(modal, scene, data, isGM) {
 
     // Eventos GM
     if (isGM) {
+        modal.querySelector('[data-map-act="show-all"]')?.addEventListener("click", () => {
+            abrirMapaParaTodos(scene);
+        });
+
+        modal.querySelector('[data-map-act="close-all"]')?.addEventListener("click", () => {
+            cerrarMapaParaTodos();
+        });
+
+        modal.querySelector('[data-map-act="toggle-group-pin"]')?.addEventListener("click", async () => {
+            await saveMapDataPatch(scene, (draft) => {
+                const prevGp = draft.groupPin || { visible: true, xPct: 48.5, yPct: 50.5 };
+                draft.groupPin = { ...prevGp, visible: !Boolean(prevGp.visible) };
+            });
+            renderModalContent(scene);
+        });
+
         modal.querySelectorAll('[data-map-act="toggle-drawer"]').forEach((btn) => {
             btn.addEventListener("click", () => {
                 _state.gmDrawerOpen = !_state.gmDrawerOpen;
@@ -482,8 +596,47 @@ function bindModalEvents(modal, scene, data, isGM) {
         });
     }
 
-    // Interacción con cada pin (clic para mostrar/ocultar ficha al lado; arrastre si GM está en modo Mover)
+    // Interacción con la chincheta de posición del grupo (siempre arrastrable por el GM)
     const frameEl = modal.querySelector(".do-map-frame");
+    const groupPinEl = modal.querySelector(".do-map-group-pin");
+    if (isGM && groupPinEl && frameEl) {
+        groupPinEl.addEventListener("pointerdown", (ev) => {
+            if (ev.button !== 0) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            let moved = false;
+            const startX = ev.clientX;
+            const startY = ev.clientY;
+            const rect = frameEl.getBoundingClientRect();
+            groupPinEl.classList.add("is-dragging");
+
+            const onMove = (e) => {
+                if (Math.hypot(e.clientX - startX, e.clientY - startY) > 3) moved = true;
+                if (!moved) return;
+                const xPct = Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100));
+                const yPct = Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100));
+                groupPinEl.style.left = `${xPct.toFixed(2)}%`;
+                groupPinEl.style.top = `${yPct.toFixed(2)}%`;
+            };
+
+            const onUp = async () => {
+                window.removeEventListener("pointermove", onMove);
+                window.removeEventListener("pointerup", onUp);
+                groupPinEl.classList.remove("is-dragging");
+                if (!moved) return;
+                const xPct = parseFloat(groupPinEl.style.left) || 48.5;
+                const yPct = parseFloat(groupPinEl.style.top) || 50.5;
+                await saveMapDataPatch(scene, (draft) => {
+                    draft.groupPin = { ...(draft.groupPin || {}), visible: true, xPct, yPct };
+                });
+            };
+
+            window.addEventListener("pointermove", onMove);
+            window.addEventListener("pointerup", onUp);
+        });
+    }
+
+    // Interacción con cada pin (clic para mostrar/ocultar ficha al lado; arrastre si GM está en modo Mover)
     modal.querySelectorAll(".do-map-pin").forEach((pinEl) => {
         const locId = pinEl.dataset.locId;
         let dragged = false;
