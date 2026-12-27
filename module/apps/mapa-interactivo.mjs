@@ -7,6 +7,7 @@ const MODAL_ID = "do-mapa-interactivo";
 const FLAG_KEY = "pizarraMapaData";
 
 export const DEFAULT_OSLO_EMPTY_MAP = "systems/dorso_oscuro/assets/mapa_oslo_vacio.jpeg";
+const DEFAULT_PREV_TEAM_IMG = "systems/dorso_oscuro/assets/notas_equipo_anterior.png";
 
 export const DEFAULT_LOCATIONS = [
     {
@@ -372,29 +373,11 @@ function renderModalContent(scene) {
         })
         .join("");
 
-    // 3. Capa caótica «Notas del equipo anterior»
+    // 3. Capa de notas manuscritas del «Equipo Anterior» (PNG transparente fundido sobre el mapa)
     const prevNotesHtml = data.notasEquipo
         ? `
         <div class="do-map-prev-team-layer" aria-hidden="true">
-            <svg class="do-map-scribbles-svg" viewBox="0 0 1000 562" preserveAspectRatio="none">
-                <!-- Círculos nerviosos y flechas caóticas en tinta roja -->
-                <ellipse cx="820" cy="135" rx="68" ry="34" transform="rotate(6 820 135)" />
-                <ellipse cx="280" cy="382" rx="76" ry="36" transform="rotate(-7 280 382)" />
-                <ellipse cx="560" cy="336" rx="54" ry="26" transform="rotate(10 560 336)" />
-                <path d="M 190 298 Q 310 245 455 280" />
-                <path d="M 560 336 Q 690 280 795 155" />
-                <path d="M 320 230 Q 420 155 520 245" />
-                <path d="M 285 385 Q 420 430 555 480" />
-                <!-- Cruces de peligro -->
-                <path d="M 522 315 L 542 335 M 542 315 L 522 335" class="is-heavy" />
-                <path d="M 800 328 L 818 346 M 818 328 L 800 346" class="is-heavy" />
-                <path d="M 155 188 L 173 206 M 173 188 L 155 206" class="is-heavy" />
-            </svg>
-            ${PREVIOUS_TEAM_NOTES.map((n) => `
-                <div class="do-map-handnote is-${n.kind}" style="left:${n.xPct}%; top:${n.yPct}%; --note-rot:${n.rot}deg;">
-                    ${escapeHtml(n.text)}
-                </div>
-            `).join("")}
+            <img class="do-map-prev-team-img" src="${DEFAULT_PREV_TEAM_IMG}" alt="" draggable="false" />
         </div>`
         : "";
 

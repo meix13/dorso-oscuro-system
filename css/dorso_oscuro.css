@@ -5055,13 +5055,24 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     50% { transform: translateY(-4px); }
 }
 
-/* Capa «Notas del equipo anterior» (tinta roja caótica) */
+/* Capa «Notas del equipo anterior» (PNG transparente de tinta real fundido sobre el papel) */
 .do-map-prev-team-layer {
     position: absolute;
     inset: 0;
     z-index: 8;
     pointer-events: none;
     overflow: hidden;
+    animation: do-piz-fadein 0.3s ease-out;
+}
+
+.do-map-prev-team-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    mix-blend-mode: multiply;
+    opacity: 0.94;
+    pointer-events: none;
 }
 
 .do-map-scribbles-svg {
