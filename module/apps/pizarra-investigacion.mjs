@@ -1,5 +1,11 @@
 // module/apps/pizarra-investigacion.mjs
 import { TrasfondoEquipoApp } from "./trasfondo-equipo.mjs";
+import {
+    DEFAULT_OSLO_EMPTY_MAP,
+    abrirMapaInteractivo,
+    cerrarMapaInteractivo,
+    refrescarMapaInteractivoSiAbierto
+} from "./mapa-interactivo.mjs";
 
 const SYSTEM_ID = "dorso_oscuro";
 const OVERLAY_ID = "do-pizarra-investigacion";
@@ -109,6 +115,7 @@ function buildDossierSummary(actor, customNotesMap) {
 export function destruirPizarraInvestigacion() {
     _redThreadMode = false;
     _redThreadStartActorId = null;
+    cerrarMapaInteractivo();
     document.getElementById("do-piz-map-lightbox")?.remove();
     document.getElementById(OVERLAY_ID)?.remove();
     document.body.classList.remove("do-pizarra-active");
@@ -373,7 +380,7 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
                 return;
             }
 
-            abrirMapaAmpliado(cfg.mapa, cfg.mapaTitulo);
+            abrirMapaInteractivo(scene, cfg.mapa, cfg.mapaTitulo);
         });
     }
 
@@ -590,7 +597,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                 <div style="display:flex;gap:6px;align-items:center;">
                     <input type="text" name="pizarraMapa" value="${escapeHtml(mapa)}" placeholder="Ruta de imagen del mapa (vacío = sin mapa)" style="flex:1;font-size:12px;" />
                     <button type="button" class="do-piz-browse-map" style="width:auto;padding:3px 8px;font-size:12px;" title="Elegir imagen del servidor"><i class="fas fa-folder-open"></i></button>
-                    <button type="button" class="do-piz-preset-oslo" style="width:auto;padding:3px 8px;font-size:12px;" title="Usar Mapa de Oslo (El Último Vagón)">Oslo</button>
+                    <button type="button" class="do-piz-preset-oslo-empty" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa interactivo limpio de Oslo (recomendado)">Oslo Interactivo</button>
+                    <button type="button" class="do-piz-preset-oslo" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa ilustrado con texto de Oslo">Oslo Clásico</button>
                 </div>
                 <input type="text" name="pizarraMapaTitulo" value="${escapeHtml(mapaTitulo)}" placeholder="Etiqueta bajo el mapa (ej. Mapa de Oslo)" style="font-size:12px;" />
             </div>
@@ -659,6 +667,10 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                     });
                     await fp.browse();
                 });
+                root?.querySelector(".do-piz-preset-oslo-empty")?.addEventListener("click", () => {
+                    if (mapInput) mapInput.value = DEFAULT_OSLO_EMPTY_MAP;
+                    if (titleInput && !titleInput.value.trim()) titleInput.value = "Mapa de Oslo";
+                });
                 root?.querySelector(".do-piz-preset-oslo")?.addEventListener("click", () => {
                     if (mapInput) mapInput.value = DEFAULT_OSLO_MAP;
                     if (titleInput && !titleInput.value.trim()) titleInput.value = "Mapa de Oslo";
@@ -677,6 +689,7 @@ export function inicializarPizarraInvestigacion() {
     Hooks.on("updateScene", (scene) => {
         if (canvas?.scene && scene.id === canvas.scene.id) {
             renderizarPizarraInvestigacion(scene);
+            refrescarMapaInteractivoSiAbierto(scene);
         }
     });
 

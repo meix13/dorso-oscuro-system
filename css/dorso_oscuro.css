@@ -4823,3 +4823,485 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     background: #b91c1c;
 }
 
+/* ==========================================================================
+   MAPA INTERACTIVO DE OSLO (VISOR DIVIDIDO + PINES + NOTAS EQUIPO ANTERIOR)
+   ========================================================================== */
+#do-mapa-interactivo {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: radial-gradient(circle at center, rgba(16, 13, 11, 0.96) 0%, rgba(5, 4, 6, 0.98) 100%);
+    display: flex;
+    flex-direction: column;
+    color: #efe6d8;
+    font-family: "Signika", "Segoe UI", system-ui, sans-serif;
+    user-select: none;
+    animation: do-piz-fadein 0.22s ease-out;
+}
+
+.do-map-topbar {
+    height: 48px;
+    padding: 0 18px;
+    background: rgba(14, 11, 10, 0.92);
+    border-bottom: 1px solid rgba(217, 138, 71, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.do-map-topbar-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #f0ab67;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.do-map-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.do-map-btn {
+    background: rgba(255, 255, 255, 0.07);
+    color: #efe6d8;
+    border: 1px solid rgba(217, 138, 71, 0.38);
+    border-radius: 5px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    width: auto;
+    margin: 0;
+    transition: all 0.15s ease;
+}
+
+.do-map-btn:hover {
+    background: rgba(217, 138, 71, 0.22);
+    border-color: #f0ab67;
+    color: #fff;
+}
+
+.do-map-btn.is-active {
+    background: rgba(217, 138, 71, 0.32);
+    border-color: #f6c989;
+    color: #fff6e0;
+    box-shadow: 0 0 10px rgba(217, 138, 71, 0.35);
+}
+
+.do-map-btn-blood.is-active {
+    background: rgba(153, 27, 27, 0.65);
+    border-color: #f87171;
+    color: #fee2e2;
+    box-shadow: 0 0 12px rgba(220, 38, 38, 0.45);
+}
+
+.do-map-btn-danger {
+    background: rgba(127, 29, 29, 0.72);
+    border-color: rgba(248, 113, 113, 0.65);
+    color: #fee2e2;
+}
+
+.do-map-btn-danger:hover {
+    background: #b91c1c;
+    border-color: #fca5a5;
+}
+
+/* Área de trabajo: Mapa + Panel lateral (sin tapar el mapa) */
+.do-map-workspace {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    padding: 16px 20px;
+}
+
+.do-map-canvas-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+}
+
+.do-map-frame {
+    position: relative;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(217, 138, 71, 0.32);
+    background: #14100c;
+}
+
+.do-map-base-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    pointer-events: none;
+}
+
+.do-map-pins-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+}
+
+/* Pines interactivos sobre el mapa */
+.do-map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: transparent;
+    border: none;
+    padding: 0;
+    margin: 0;
+    width: auto;
+    cursor: pointer;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 14;
+    transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.do-map-pin:hover,
+.do-map-pin.is-selected {
+    transform: translate(-50%, -50%) scale(1.12);
+    z-index: 25;
+}
+
+.do-map-pin.is-movable {
+    cursor: grab;
+}
+
+.do-map-pin.is-ghost {
+    opacity: 0.42;
+    filter: grayscale(0.6);
+}
+
+.do-map-pin-dot {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ef4444, #991b1b 70%, #450a0a 100%);
+    border: 2px solid #f7e6c4;
+    color: #fff6e5;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8), 0 0 0 2px rgba(15, 10, 8, 0.65);
+}
+
+.do-map-pin.is-selected .do-map-pin-dot {
+    background: radial-gradient(circle at 35% 30%, #facc15, #d97706 72%, #78350f 100%);
+    box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 4px 12px rgba(0, 0, 0, 0.85);
+}
+
+.do-map-pin-label {
+    background: rgba(15, 11, 9, 0.88);
+    color: #f5e6c8;
+    border: 1px solid rgba(217, 138, 71, 0.55);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: Georgia, serif;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    pointer-events: none;
+}
+
+.do-map-pin.is-selected .do-map-pin-label {
+    border-color: #fbbf24;
+    color: #fef3c7;
+}
+
+/* Flecha hacia el norte (Iglesia de Santa Margarita) */
+.do-map-pin.is-north-arrow .do-map-north-chevron {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+    border: 2px solid #f7e6c4;
+    color: #fff;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.85);
+    animation: do-north-bob 1.8s ease-in-out infinite;
+}
+
+@keyframes do-north-bob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+/* Capa «Notas del equipo anterior» (tinta roja caótica) */
+.do-map-prev-team-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.do-map-scribbles-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.do-map-scribbles-svg ellipse,
+.do-map-scribbles-svg path {
+    fill: none;
+    stroke: rgba(168, 22, 22, 0.68);
+    stroke-width: 2.2;
+    stroke-dasharray: 7 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+.do-map-scribbles-svg path.is-heavy {
+    stroke: rgba(185, 18, 18, 0.88);
+    stroke-width: 3.4;
+    stroke-dasharray: none;
+}
+
+.do-map-handnote {
+    position: absolute;
+    transform: translate(-50%, -50%) rotate(var(--note-rot, -5deg));
+    font-family: "Segoe Script", "Bradley Hand", "Comic Sans MS", Georgia, cursive;
+    font-size: clamp(10px, 1.05vw, 14px);
+    font-weight: 700;
+    color: #8f1111;
+    background: rgba(244, 232, 205, 0.78);
+    border: 1px dashed rgba(145, 22, 22, 0.62);
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 0 1px rgba(120, 10, 10, 0.25);
+}
+
+.do-map-handnote.is-crossed {
+    text-decoration: line-through;
+    text-decoration-thickness: 2.5px;
+    text-decoration-color: #6b0808;
+    color: #5c1919;
+    opacity: 0.88;
+}
+
+.do-map-handnote.is-danger {
+    color: #fef2f2;
+    background: rgba(135, 14, 14, 0.85);
+    border: 1.5px solid #fca5a5;
+    letter-spacing: 0.04em;
+}
+
+.do-map-handnote.is-door {
+    color: #3b0764;
+    background: rgba(238, 224, 250, 0.84);
+    border: 1.5px solid rgba(107, 33, 168, 0.7);
+}
+
+/* Ficha lateral Polaroid/Expediente (aparece al lado del mapa) */
+.do-map-side-card {
+    position: relative;
+    flex: 0 0 340px;
+    width: 340px;
+    max-height: 100%;
+    background: #ede3cd;
+    color: #261b12;
+    border: 1px solid rgba(90, 62, 34, 0.65);
+    border-radius: 5px;
+    padding: 12px;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+    animation: do-piz-fadein 0.18s ease-out;
+}
+
+.do-map-side-close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(20, 14, 10, 0.82);
+    color: #f5e6c8;
+    border: 1px solid rgba(217, 138, 71, 0.55);
+    cursor: pointer;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.do-map-side-photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: 3px;
+    overflow: hidden;
+    background: #171310;
+    border: 1px solid rgba(60, 42, 24, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.do-map-side-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.do-map-side-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    color: #948470;
+    font-size: 12px;
+}
+
+.do-map-side-placeholder i {
+    font-size: 26px;
+    opacity: 0.65;
+}
+
+.do-map-side-title {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #21150c;
+    border-bottom: 1px solid rgba(90, 62, 34, 0.25);
+    padding-bottom: 5px;
+}
+
+.do-map-side-sub {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7c3f18;
+    margin-top: 4px;
+}
+
+.do-map-side-desc {
+    margin: 8px 0 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #36271b;
+}
+
+.do-map-side-gm {
+    display: flex;
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(90, 62, 34, 0.35);
+}
+
+.do-map-side-gm .do-map-btn {
+    background: #2b2118;
+    color: #f5e6c8;
+}
+
+/* Cajón flotante GM de ubicaciones */
+.do-map-gm-drawer {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 270px;
+    max-height: calc(100% - 20px);
+    background: rgba(16, 13, 12, 0.96);
+    border: 1px solid rgba(217, 138, 71, 0.55);
+    border-radius: 6px;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.88);
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.do-map-gm-drawer-head {
+    padding: 9px 12px;
+    background: rgba(217, 138, 71, 0.14);
+    border-bottom: 1px solid rgba(217, 138, 71, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #f0ab67;
+}
+
+.do-map-drawer-close {
+    background: transparent;
+    border: none;
+    color: #d6c5a7;
+    cursor: pointer;
+    width: auto;
+    padding: 2px 5px;
+    margin: 0;
+}
+
+.do-map-gm-drawer-list {
+    padding: 8px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.do-map-gm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 12.5px;
+    color: #cbd5e1;
+    cursor: pointer;
+}
+
+.do-map-gm-item.is-on {
+    background: rgba(217, 138, 71, 0.18);
+    border-color: rgba(217, 138, 71, 0.45);
+    color: #fff6e5;
+}
+
+.do-map-gm-item i {
+    width: 15px;
+    text-align: center;
+    color: #f0ab67;
+}
+
+

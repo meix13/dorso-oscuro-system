@@ -1,0 +1,535 @@
+// module/apps/mapa-interactivo.mjs
+// Mapa Interactivo de Oslo para la Pizarra de Investigación (Dorso Oscuro)
+
+const SYSTEM_ID = "dorso_oscuro";
+const MODAL_ID = "do-mapa-interactivo";
+const FLAG_KEY = "pizarraMapaData";
+
+export const DEFAULT_OSLO_EMPTY_MAP = "systems/dorso_oscuro/assets/mapa_oslo_vacio.jpeg";
+
+export const DEFAULT_LOCATIONS = [
+    {
+        id: "linea_3_metro",
+        name: "Línea 3 de Metro",
+        subtitle: "Tramo Nationaltheatret – Stortinget (23:45)",
+        desc: "El último vagón de la noche donde comenzó todo. Un traqueteo metálico, un apagón y un folleto caído en el suelo.",
+        xPct: 48.5,
+        yPct: 50.5,
+        visible: true,
+        img: "",
+        icon: "fa-train-subway"
+    },
+    {
+        id: "hospital_leo",
+        name: "Hospital de Leo",
+        subtitle: "Hospital Universitario (Zona Ullevål)",
+        desc: "El centro hospitalario donde permanece ingresado Leo. Pasillos fríos de fluorescentes y una sala de calderas que guarda algo más.",
+        xPct: 37.5,
+        yPct: 24.5,
+        visible: true,
+        img: "",
+        icon: "fa-hospital"
+    },
+    {
+        id: "krystall_teatret",
+        name: "Krystall Teatret",
+        subtitle: "Antiguo teatro abandonado (tapiado desde 1990)",
+        desc: "Escenario del espectáculo «La Puerta Invisible» de Valdemar Krog. Tras el accidente del tanque de agua nunca volvió a abrir.",
+        xPct: 53.0,
+        yPct: 44.5,
+        visible: false,
+        img: "",
+        icon: "fa-masks-theater"
+    },
+    {
+        id: "casa_vk",
+        name: "Casa de VK",
+        subtitle: "Residencia abandonada en la ladera de Ekeberg",
+        desc: "La antigua casa de Valdemar Krog. Los vecinos evitan acercarse por las extrañas distorsiones que se sienten en torno al sótano.",
+        xPct: 68.5,
+        yPct: 67.0,
+        visible: false,
+        img: "",
+        icon: "fa-house-chimney"
+    },
+    {
+        id: "isla_bleikoya",
+        name: "Isla de Bleikøya",
+        subtitle: "Fiordo de Oslo — Embarcadero solitario",
+        desc: "Pequeña isla cubierta de pinos y cabañas cerradas fuera de temporada. Al caer la noche, el lago parece reflejar algo que no está ahí.",
+        xPct: 48.0,
+        yPct: 77.5,
+        visible: false,
+        img: "",
+        icon: "fa-water"
+    },
+    {
+        id: "hospital_psiquiatrico",
+        name: "Hospital Psiquiátrico de Oslo",
+        subtitle: "Pabellón antiguo (Zona Gaustad)",
+        desc: "Centro donde permanece ingresado Eric Johanson en completo silencio desde hace décadas.",
+        xPct: 26.5,
+        yPct: 19.5,
+        visible: false,
+        img: "",
+        icon: "fa-brain"
+    },
+    {
+        id: "ruta_maridalen",
+        name: "Ruta de Maridalen",
+        subtitle: "Sendero boscoso hacia el norte",
+        desc: "Camino de tierra y bosque cerrado que se interna hacia el valle de Maridalen y las antiguas ruinas del norte.",
+        xPct: 62.0,
+        yPct: 14.5,
+        visible: false,
+        img: "",
+        icon: "fa-tree"
+    },
+    {
+        id: "cabana_maridalen",
+        name: "Cabaña en Ruta Maridalen",
+        subtitle: "Claro oculto en el bosque del norte",
+        desc: "Refugio de madera apartado del sendero principal. Un lugar donde el antiguo grupo de VK se reunía en los años 80.",
+        xPct: 76.0,
+        yPct: 12.5,
+        visible: false,
+        img: "",
+        icon: "fa-campground"
+    },
+    {
+        id: "iglesia_santa_margarita",
+        name: "Iglesia de Santa Margarita",
+        subtitle: "Ruinas medievales al norte (fuera del mapa)",
+        desc: "Antiguas ruinas de piedra al norte del valle de Maridalen, siguiendo el sendero más allá de los límites de Oslo.",
+        xPct: 68.0,
+        yPct: 4.5,
+        visible: false,
+        isNorthArrow: true,
+        img: "",
+        icon: "fa-church"
+    },
+    {
+        id: "parque_ekeberg",
+        name: "Parque de Ekeberg",
+        subtitle: "Colina boscosa y esculturas al sureste",
+        desc: "Senderos entre pinos, antiguos petroglifos y claros donde la piedra parece resonar con un pulso extraño.",
+        xPct: 64.5,
+        yPct: 76.5,
+        visible: false,
+        img: "",
+        icon: "fa-monument"
+    },
+    {
+        id: "cementerio_salvador",
+        name: "Cementerio de Nuestro Salvador",
+        subtitle: "Vår Frelsers gravlund — Centro-norte",
+        desc: "Extenso cementerio histórico cubierto de obeliscos, criptas de piedra y caminos silenciosos entre árboles viejos.",
+        xPct: 44.5,
+        yPct: 30.5,
+        visible: false,
+        img: "",
+        icon: "fa-cross"
+    }
+];
+
+// Capa caótica de anotaciones manuscritas del «Equipo Anterior» (Lore del Dorso Oscuro)
+const PREVIOUS_TEAM_NOTES = [
+    { xPct: 14, yPct: 36, rot: -11, kind: "crossed", text: "¿Posible puerta? — FALSA" },
+    { xPct: 82, yPct: 24, rot: 7,   kind: "door",    text: "PUERTA → Acceso al Bosque de Ghilliam" },
+    { xPct: 28, yPct: 68, rot: -6,  kind: "door",    text: "Acceso Isla Aletehia (NO IR SOLOS)" },
+    { xPct: 56, yPct: 60, rot: 9,   kind: "danger",  text: "✕ ZONA PELIGROSA · Carroñeros" },
+    { xPct: 19, yPct: 53, rot: -8,  kind: "note",    text: "En el fondo del canal… otra puerta" },
+    { xPct: 77, yPct: 47, rot: -14, kind: "crossed", text: "Posible puerta (sellada 1985)" },
+    { xPct: 38, yPct: 12, rot: 5,   kind: "note",    text: "¿Vigila el CAC esta zona?" },
+    { xPct: 83, yPct: 61, rot: -7,  kind: "danger",  text: "NO ENTRAR DE NOCHE" },
+    { xPct: 32, yPct: 41, rot: 12,  kind: "note",    text: "Ojo con los espejos · Cu' Sith" },
+    { xPct: 56, yPct: 87, rot: -4,  kind: "crossed", text: "¿Salida hacia la Jaula de Yhound?" }
+];
+
+let _state = {
+    sceneId: null,
+    mapSrc: "",
+    mapTitle: "",
+    selectedId: null,
+    moveMode: false,
+    gmDrawerOpen: false
+};
+
+function escapeHtml(str) {
+    return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
+function getMergedMapData(scene) {
+    const saved = scene?.getFlag(SYSTEM_ID, FLAG_KEY) || {};
+    const savedLocs = saved.locations || {};
+
+    const locations = DEFAULT_LOCATIONS.map((def) => {
+        const ov = savedLocs[def.id] || {};
+        return {
+            ...def,
+            visible: typeof ov.visible === "boolean" ? ov.visible : def.visible,
+            xPct: typeof ov.xPct === "number" ? ov.xPct : def.xPct,
+            yPct: typeof ov.yPct === "number" ? ov.yPct : def.yPct,
+            img: typeof ov.img === "string" ? ov.img : def.img,
+            desc: typeof ov.desc === "string" && ov.desc.trim() ? ov.desc : def.desc
+        };
+    });
+
+    return {
+        notasEquipo: Boolean(saved.notasEquipo),
+        locations
+    };
+}
+
+async function saveMapDataPatch(scene, mutatorFn) {
+    if (!scene || !game.user?.isGM) return;
+    const prev = foundry.utils.deepClone(scene.getFlag(SYSTEM_ID, FLAG_KEY) || {});
+    if (!prev.locations || typeof prev.locations !== "object") prev.locations = {};
+    mutatorFn(prev);
+    await scene.setFlag(SYSTEM_ID, FLAG_KEY, prev);
+}
+
+export function cerrarMapaInteractivo() {
+    window.removeEventListener("keydown", _onKeyDown);
+    document.getElementById(MODAL_ID)?.remove();
+    _state.selectedId = null;
+    _state.moveMode = false;
+    _state.gmDrawerOpen = false;
+}
+
+function _onKeyDown(ev) {
+    if (ev.key === "Escape") {
+        if (_state.selectedId) {
+            _state.selectedId = null;
+            const sc = game.scenes?.get(_state.sceneId) || canvas?.scene;
+            if (sc) renderModalContent(sc);
+        } else {
+            cerrarMapaInteractivo();
+        }
+    }
+}
+
+export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Mapa de Oslo") {
+    const sc = scene || canvas?.scene;
+    if (!sc) return;
+
+    _state.sceneId = sc.id;
+    _state.mapSrc = mapSrc || DEFAULT_OSLO_EMPTY_MAP;
+    _state.mapTitle = mapTitle || "Mapa de Oslo";
+    _state.selectedId = null;
+    _state.moveMode = false;
+
+    document.getElementById(MODAL_ID)?.remove();
+    const modal = document.createElement("div");
+    modal.id = MODAL_ID;
+    document.body.appendChild(modal);
+
+    window.removeEventListener("keydown", _onKeyDown);
+    window.addEventListener("keydown", _onKeyDown);
+
+    renderModalContent(sc);
+}
+
+export function refrescarMapaInteractivoSiAbierto(scene) {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal || !scene || scene.id !== _state.sceneId) return;
+    renderModalContent(scene);
+}
+
+function renderModalContent(scene) {
+    const modal = document.getElementById(MODAL_ID);
+    if (!modal) return;
+
+    const isGM = Boolean(game.user?.isGM);
+    const data = getMergedMapData(scene);
+    const visibleLocs = data.locations.filter((l) => l.visible);
+    const selectedLoc = data.locations.find((l) => l.id === _state.selectedId && (l.visible || isGM)) || null;
+    if (_state.selectedId && !selectedLoc) _state.selectedId = null;
+
+    // 1. Barra superior
+    const gmControlsHtml = isGM
+        ? `
+        <button type="button" class="do-map-btn ${_state.gmDrawerOpen ? "is-active" : ""}" data-map-act="toggle-drawer">
+            <i class="fas fa-map-pin"></i> Ubicaciones (${visibleLocs.length}/${data.locations.length})
+        </button>
+        <button type="button" class="do-map-btn ${_state.moveMode ? "is-active" : ""}" data-map-act="toggle-move" title="Arrastra los pines para recolocarlos">
+            <i class="fas fa-arrows-alt"></i> Mover pines
+        </button>
+        <button type="button" class="do-map-btn do-map-btn-blood ${data.notasEquipo ? "is-active" : ""}" data-map-act="toggle-notes">
+            <i class="fas fa-pen-nib"></i> Notas equipo anterior
+        </button>`
+        : "";
+
+    // 2. Pines visibles sobre el mapa (el GM en modo Mover también ve los ocultos atenuados para poder colocarlos)
+    const locsToRender = isGM && _state.moveMode ? data.locations : visibleLocs;
+    const pinsHtml = locsToRender
+        .map((loc) => {
+            const isSel = _state.selectedId === loc.id;
+            const isGhost = !loc.visible;
+            if (loc.isNorthArrow) {
+                return `
+                <button type="button"
+                        class="do-map-pin is-north-arrow ${isSel ? "is-selected" : ""} ${isGhost ? "is-ghost" : ""} ${_state.moveMode ? "is-movable" : ""}"
+                        data-loc-id="${escapeHtml(loc.id)}"
+                        style="left:${loc.xPct}%; top:${loc.yPct}%;">
+                    <span class="do-map-north-chevron"><i class="fas fa-arrow-up"></i></span>
+                    <span class="do-map-pin-label">${escapeHtml(loc.name)}</span>
+                </button>`;
+            }
+            return `
+            <button type="button"
+                    class="do-map-pin ${isSel ? "is-selected" : ""} ${isGhost ? "is-ghost" : ""} ${_state.moveMode ? "is-movable" : ""}"
+                    data-loc-id="${escapeHtml(loc.id)}"
+                    style="left:${loc.xPct}%; top:${loc.yPct}%;">
+                <span class="do-map-pin-dot"><i class="fas ${escapeHtml(loc.icon || "fa-location-dot")}"></i></span>
+                <span class="do-map-pin-label">${escapeHtml(loc.name)}</span>
+            </button>`;
+        })
+        .join("");
+
+    // 3. Capa caótica «Notas del equipo anterior»
+    const prevNotesHtml = data.notasEquipo
+        ? `
+        <div class="do-map-prev-team-layer" aria-hidden="true">
+            <svg class="do-map-scribbles-svg" viewBox="0 0 1000 562" preserveAspectRatio="none">
+                <!-- Círculos nerviosos y flechas caóticas en tinta roja -->
+                <ellipse cx="820" cy="135" rx="68" ry="34" transform="rotate(6 820 135)" />
+                <ellipse cx="280" cy="382" rx="76" ry="36" transform="rotate(-7 280 382)" />
+                <ellipse cx="560" cy="336" rx="54" ry="26" transform="rotate(10 560 336)" />
+                <path d="M 190 298 Q 310 245 455 280" />
+                <path d="M 560 336 Q 690 280 795 155" />
+                <path d="M 320 230 Q 420 155 520 245" />
+                <path d="M 285 385 Q 420 430 555 480" />
+                <!-- Cruces de peligro -->
+                <path d="M 522 315 L 542 335 M 542 315 L 522 335" class="is-heavy" />
+                <path d="M 800 328 L 818 346 M 818 328 L 800 346" class="is-heavy" />
+                <path d="M 155 188 L 173 206 M 173 188 L 155 206" class="is-heavy" />
+            </svg>
+            ${PREVIOUS_TEAM_NOTES.map((n) => `
+                <div class="do-map-handnote is-${n.kind}" style="left:${n.xPct}%; top:${n.yPct}%; --note-rot:${n.rot}deg;">
+                    ${escapeHtml(n.text)}
+                </div>
+            `).join("")}
+        </div>`
+        : "";
+
+    // 4. Panel lateral de detalle (Polaroid/Expediente junto al mapa sin taparlo)
+    const sideCardHtml = selectedLoc
+        ? `
+        <aside class="do-map-side-card">
+            <button type="button" class="do-map-side-close" data-map-act="close-side" title="Cerrar ficha">✕</button>
+            <div class="do-map-side-photo ${selectedLoc.img ? "" : "is-empty"}">
+                ${selectedLoc.img
+                    ? `<img src="${escapeHtml(selectedLoc.img)}" alt="${escapeHtml(selectedLoc.name)}" />`
+                    : `<div class="do-map-side-placeholder">
+                           <i class="fas ${escapeHtml(selectedLoc.icon || "fa-camera")}"></i>
+                           <span>Sin fotografía asignada</span>
+                       </div>`
+                }
+            </div>
+            <div class="do-map-side-body">
+                <h3 class="do-map-side-title">${escapeHtml(selectedLoc.name)}</h3>
+                ${selectedLoc.subtitle ? `<div class="do-map-side-sub">${escapeHtml(selectedLoc.subtitle)}</div>` : ""}
+                <p class="do-map-side-desc">${escapeHtml(selectedLoc.desc)}</p>
+                ${isGM
+                    ? `<div class="do-map-side-gm">
+                           <button type="button" class="do-map-btn" data-map-act="pick-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}">
+                               <i class="fas fa-image"></i> ${selectedLoc.img ? "Cambiar imagen" : "Asignar imagen"}
+                           </button>
+                           ${selectedLoc.img
+                               ? `<button type="button" class="do-map-btn do-map-btn-danger" data-map-act="clear-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}" title="Quitar imagen"><i class="fas fa-trash"></i></button>`
+                               : ""
+                           }
+                       </div>`
+                    : ""
+                }
+            </div>
+        </aside>`
+        : "";
+
+    // 5. Cajón GM de activación de ubicaciones
+    const gmDrawerHtml =
+        isGM && _state.gmDrawerOpen
+            ? `
+            <div class="do-map-gm-drawer">
+                <div class="do-map-gm-drawer-head">
+                    <span><i class="fas fa-eye"></i> Mostrar en el mapa</span>
+                    <button type="button" class="do-map-drawer-close" data-map-act="toggle-drawer">✕</button>
+                </div>
+                <div class="do-map-gm-drawer-list">
+                    ${data.locations
+                        .map((loc) => `
+                        <label class="do-map-gm-item ${loc.visible ? "is-on" : ""}">
+                            <input type="checkbox" data-toggle-loc="${escapeHtml(loc.id)}" ${loc.visible ? "checked" : ""} />
+                            <i class="fas ${escapeHtml(loc.icon || "fa-location-dot")}"></i>
+                            <span>${escapeHtml(loc.name)}</span>
+                        </label>`)
+                        .join("")}
+                </div>
+            </div>`
+            : "";
+
+    modal.innerHTML = `
+        <div class="do-map-topbar">
+            <div class="do-map-topbar-title">
+                <i class="fas fa-map-marked-alt"></i>
+                <span>${escapeHtml(_state.mapTitle)}</span>
+            </div>
+            <div class="do-map-topbar-actions">
+                ${gmControlsHtml}
+                <button type="button" class="do-map-btn do-map-btn-danger" data-map-act="close-modal">
+                    <i class="fas fa-times"></i> Cerrar
+                </button>
+            </div>
+        </div>
+        <div class="do-map-workspace ${selectedLoc ? "has-side" : ""}">
+            <div class="do-map-canvas-wrap">
+                <div class="do-map-frame">
+                    <img class="do-map-base-img" src="${escapeHtml(_state.mapSrc)}" alt="${escapeHtml(_state.mapTitle)}" draggable="false" />
+                    ${prevNotesHtml}
+                    <div class="do-map-pins-layer">
+                        ${pinsHtml}
+                    </div>
+                </div>
+                ${gmDrawerHtml}
+            </div>
+            ${sideCardHtml}
+        </div>
+    `;
+
+    bindModalEvents(modal, scene, data, isGM);
+}
+
+function bindModalEvents(modal, scene, data, isGM) {
+    modal.querySelector('[data-map-act="close-modal"]')?.addEventListener("click", () => cerrarMapaInteractivo());
+    modal.querySelector('[data-map-act="close-side"]')?.addEventListener("click", () => {
+        _state.selectedId = null;
+        renderModalContent(scene);
+    });
+
+    // Clic en el fondo del mapa cierra la tarjeta lateral (si no estamos en modo mover)
+    modal.querySelector(".do-map-frame")?.addEventListener("click", (ev) => {
+        if (ev.target.closest(".do-map-pin")) return;
+        if (_state.selectedId) {
+            _state.selectedId = null;
+            renderModalContent(scene);
+        }
+    });
+
+    // Eventos GM
+    if (isGM) {
+        modal.querySelectorAll('[data-map-act="toggle-drawer"]').forEach((btn) => {
+            btn.addEventListener("click", () => {
+                _state.gmDrawerOpen = !_state.gmDrawerOpen;
+                renderModalContent(scene);
+            });
+        });
+
+        modal.querySelector('[data-map-act="toggle-move"]')?.addEventListener("click", () => {
+            _state.moveMode = !_state.moveMode;
+            renderModalContent(scene);
+        });
+
+        modal.querySelector('[data-map-act="toggle-notes"]')?.addEventListener("click", async () => {
+            await saveMapDataPatch(scene, (draft) => {
+                draft.notasEquipo = !Boolean(draft.notasEquipo);
+            });
+            renderModalContent(scene);
+        });
+
+        modal.querySelectorAll("[data-toggle-loc]").forEach((chk) => {
+            chk.addEventListener("change", async () => {
+                const locId = chk.dataset.toggleLoc;
+                const checked = Boolean(chk.checked);
+                await saveMapDataPatch(scene, (draft) => {
+                    draft.locations[locId] = { ...(draft.locations[locId] || {}), visible: checked };
+                });
+                if (!checked && _state.selectedId === locId) _state.selectedId = null;
+                renderModalContent(scene);
+            });
+        });
+
+        modal.querySelector('[data-map-act="pick-loc-img"]')?.addEventListener("click", async (ev) => {
+            const locId = ev.currentTarget.dataset.locId;
+            const loc = data.locations.find((l) => l.id === locId);
+            const FP = foundry?.applications?.apps?.FilePicker?.implementation || globalThis.FilePicker;
+            if (!FP) return;
+            const fp = new FP({
+                type: "image",
+                current: loc?.img || "",
+                callback: async (path) => {
+                    await saveMapDataPatch(scene, (draft) => {
+                        draft.locations[locId] = { ...(draft.locations[locId] || {}), img: path };
+                    });
+                    renderModalContent(scene);
+                }
+            });
+            await fp.browse();
+            if (fp.element) fp.element.style.zIndex = "100020";
+        });
+
+        modal.querySelector('[data-map-act="clear-loc-img"]')?.addEventListener("click", async (ev) => {
+            const locId = ev.currentTarget.dataset.locId;
+            await saveMapDataPatch(scene, (draft) => {
+                draft.locations[locId] = { ...(draft.locations[locId] || {}), img: "" };
+            });
+            renderModalContent(scene);
+        });
+    }
+
+    // Interacción con cada pin (clic para mostrar/ocultar ficha al lado; arrastre si GM está en modo Mover)
+    const frameEl = modal.querySelector(".do-map-frame");
+    modal.querySelectorAll(".do-map-pin").forEach((pinEl) => {
+        const locId = pinEl.dataset.locId;
+        let dragged = false;
+
+        if (isGM && _state.moveMode && frameEl) {
+            pinEl.addEventListener("pointerdown", (ev) => {
+                if (ev.button !== 0) return;
+                ev.preventDefault();
+                dragged = false;
+                const startX = ev.clientX;
+                const startY = ev.clientY;
+                const rect = frameEl.getBoundingClientRect();
+
+                const onMove = (e) => {
+                    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 4) dragged = true;
+                    if (!dragged) return;
+                    const xPct = Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100));
+                    const yPct = Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100));
+                    pinEl.style.left = `${xPct.toFixed(2)}%`;
+                    pinEl.style.top = `${yPct.toFixed(2)}%`;
+                };
+
+                const onUp = async () => {
+                    window.removeEventListener("pointermove", onMove);
+                    window.removeEventListener("pointerup", onUp);
+                    if (!dragged) return;
+                    const xPct = parseFloat(pinEl.style.left) || 50;
+                    const yPct = parseFloat(pinEl.style.top) || 50;
+                    await saveMapDataPatch(scene, (draft) => {
+                        draft.locations[locId] = { ...(draft.locations[locId] || {}), xPct, yPct };
+                    });
+                };
+
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", onUp);
+            });
+        }
+
+        pinEl.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (dragged) {
+                dragged = false;
+                return;
+            }
+            _state.selectedId = _state.selectedId === locId ? null : locId;
+            renderModalContent(scene);
+        });
+    });
+}
