@@ -4917,15 +4917,15 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     border-color: #fca5a5;
 }
 
-/* Área de trabajo: Mapa + Panel lateral (sin tapar el mapa) */
+/* Área de trabajo: Mapa fijo centrado + ficha flotante encima (el mapa NUNCA se mueve) */
 .do-map-workspace {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 18px;
-    padding: 16px 20px;
+    padding: 14px 18px;
 }
 
 .do-map-canvas-wrap {
@@ -5135,23 +5135,55 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     border: 1.5px solid rgba(107, 33, 168, 0.7);
 }
 
-/* Ficha lateral Polaroid/Expediente (aparece al lado del mapa) */
+/* Ficha flotante Polaroid/Expediente por encima del mapa (el mapa no se desplaza) */
 .do-map-side-card {
-    position: relative;
-    flex: 0 0 340px;
-    width: 340px;
-    max-height: 100%;
+    position: absolute;
+    top: 20px;
+    right: 22px;
+    width: 350px;
+    max-width: calc(100vw - 44px);
+    max-height: calc(100% - 40px);
     background: #ede3cd;
     color: #261b12;
-    border: 1px solid rgba(90, 62, 34, 0.65);
-    border-radius: 5px;
+    border: 1px solid rgba(90, 62, 34, 0.72);
+    border-radius: 6px;
     padding: 12px;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.82);
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.88), 0 0 0 1px rgba(245, 226, 185, 0.25);
     display: flex;
     flex-direction: column;
     gap: 10px;
     overflow-y: auto;
+    z-index: 40;
     animation: do-piz-fadein 0.18s ease-out;
+}
+
+.do-map-side-card.is-left {
+    right: auto;
+    left: 22px;
+}
+
+.do-map-edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.do-map-edit-input,
+.do-map-edit-textarea {
+    width: 100%;
+    background: rgba(255, 252, 244, 0.9);
+    border: 1px solid rgba(90, 62, 34, 0.45);
+    border-radius: 4px;
+    padding: 5px 8px;
+    color: #21150c;
+    font-family: inherit;
+    font-size: 12.5px;
+}
+
+.do-map-gm-drawer-foot {
+    padding: 8px;
+    border-top: 1px solid rgba(217, 138, 71, 0.25);
+    background: rgba(0, 0, 0, 0.2);
 }
 
 .do-map-side-close {

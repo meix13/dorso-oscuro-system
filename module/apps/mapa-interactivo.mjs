@@ -153,6 +153,7 @@ let _state = {
     mapSrc: "",
     mapTitle: "",
     selectedId: null,
+    editingLocId: null,
     moveMode: false,
     gmDrawerOpen: false
 };
@@ -170,17 +171,41 @@ function getMergedMapData(scene) {
     const saved = scene?.getFlag(SYSTEM_ID, FLAG_KEY) || {};
     const savedLocs = saved.locations || {};
 
-    const locations = DEFAULT_LOCATIONS.map((def) => {
+    const savedCustom = Array.isArray(saved.customLocations) ? saved.customLocations : [];
+
+    const baseLocations = DEFAULT_LOCATIONS.map((def) => {
         const ov = savedLocs[def.id] || {};
         return {
             ...def,
+            isCustom: false,
+            name: typeof ov.name === "string" && ov.name.trim() ? ov.name : def.name,
+            subtitle: typeof ov.subtitle === "string" ? ov.subtitle : def.subtitle,
             visible: typeof ov.visible === "boolean" ? ov.visible : def.visible,
             xPct: typeof ov.xPct === "number" ? ov.xPct : def.xPct,
             yPct: typeof ov.yPct === "number" ? ov.yPct : def.yPct,
             img: typeof ov.img === "string" ? ov.img : def.img,
-            desc: typeof ov.desc === "string" && ov.desc.trim() ? ov.desc : def.desc
+            desc: typeof ov.desc === "string" ? ov.desc : def.desc
         };
     });
+
+    const customLocations = savedCustom.map((c) => {
+        const ov = savedLocs[c.id] || {};
+        return {
+            id: c.id,
+            isCustom: true,
+            name: typeof ov.name === "string" && ov.name.trim() ? ov.name : (c.name || "Nueva ubicación"),
+            subtitle: typeof ov.subtitle === "string" ? ov.subtitle : (c.subtitle || ""),
+            desc: typeof ov.desc === "string" ? ov.desc : (c.desc || ""),
+            visible: typeof ov.visible === "boolean" ? ov.visible : Boolean(c.visible ?? true),
+            xPct: typeof ov.xPct === "number" ? ov.xPct : (c.xPct ?? 50),
+            yPct: typeof ov.yPct === "number" ? ov.yPct : (c.yPct ?? 50),
+            img: typeof ov.img === "string" ? ov.img : (c.img || ""),
+            icon: c.icon || "fa-location-dot",
+            isNorthArrow: Boolean(c.isNorthArrow)
+        };
+    });
+
+    const locations = [...baseLocations, ...customLocations];
 
     const gp = saved.groupPin || {};
     const groupPin = {
@@ -381,10 +406,12 @@ function renderModalContent(scene) {
         </div>`
         : "";
 
-    // 4. Panel lateral de detalle (Polaroid/Expediente junto al mapa sin taparlo)
+    // 4. Panel lateral flotante sobre el mapa (el mapa NO se mueve ni cambia de tamaño)
+    const isEditingThis = isGM && selectedLoc && _state.editingLocId === selectedLoc.id;
+    const placeLeft = selectedLoc && selectedLoc.xPct > 62;
     const sideCardHtml = selectedLoc
         ? `
-        <aside class="do-map-side-card">
+        <aside class="do-map-side-card ${placeLeft ? "is-left" : "is-right"}">
             <button type="button" class="do-map-side-close" data-map-act="close-side" title="Cerrar ficha">✕</button>
             <div class="do-map-side-photo ${selectedLoc.img ? "" : "is-empty"}">
                 ${selectedLoc.img
@@ -396,26 +423,46 @@ function renderModalContent(scene) {
                 }
             </div>
             <div class="do-map-side-body">
-                <h3 class="do-map-side-title">${escapeHtml(selectedLoc.name)}</h3>
-                ${selectedLoc.subtitle ? `<div class="do-map-side-sub">${escapeHtml(selectedLoc.subtitle)}</div>` : ""}
-                <p class="do-map-side-desc">${escapeHtml(selectedLoc.desc)}</p>
-                ${isGM
-                    ? `<div class="do-map-side-gm">
-                           <button type="button" class="do-map-btn" data-map-act="pick-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}">
-                               <i class="fas fa-image"></i> ${selectedLoc.img ? "Cambiar imagen" : "Asignar imagen"}
-                           </button>
-                           ${selectedLoc.img
-                               ? `<button type="button" class="do-map-btn do-map-btn-danger" data-map-act="clear-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}" title="Quitar imagen"><i class="fas fa-trash"></i></button>`
-                               : ""
-                           }
+                ${isEditingThis
+                    ? `<div class="do-map-edit-form">
+                           <input type="text" class="do-map-edit-input" data-edit-field="name" value="${escapeHtml(selectedLoc.name)}" placeholder="Nombre del lugar" />
+                           <input type="text" class="do-map-edit-input" data-edit-field="subtitle" value="${escapeHtml(selectedLoc.subtitle)}" placeholder="Subtítulo (opcional)" />
+                           <textarea class="do-map-edit-textarea" data-edit-field="desc" rows="4" placeholder="Descripción o pistas visibles para los jugadores...">${escapeHtml(selectedLoc.desc)}</textarea>
+                           <div class="do-map-side-gm">
+                               <button type="button" class="do-map-btn do-map-btn-showall" data-map-act="save-loc-edit" data-loc-id="${escapeHtml(selectedLoc.id)}">
+                                   <i class="fas fa-save"></i> Guardar
+                               </button>
+                               <button type="button" class="do-map-btn" data-map-act="cancel-loc-edit">Cancelar</button>
+                           </div>
                        </div>`
-                    : ""
+                    : `<h3 class="do-map-side-title">${escapeHtml(selectedLoc.name)}</h3>
+                       ${selectedLoc.subtitle ? `<div class="do-map-side-sub">${escapeHtml(selectedLoc.subtitle)}</div>` : ""}
+                       <p class="do-map-side-desc">${escapeHtml(selectedLoc.desc)}</p>
+                       ${isGM
+                           ? `<div class="do-map-side-gm">
+                                  <button type="button" class="do-map-btn" data-map-act="pick-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}">
+                                      <i class="fas fa-image"></i> ${selectedLoc.img ? "Imagen" : "Asignar imagen"}
+                                  </button>
+                                  <button type="button" class="do-map-btn" data-map-act="edit-loc-text" data-loc-id="${escapeHtml(selectedLoc.id)}">
+                                      <i class="fas fa-pen"></i> Editar
+                                  </button>
+                                  ${selectedLoc.img
+                                      ? `<button type="button" class="do-map-btn do-map-btn-danger" data-map-act="clear-loc-img" data-loc-id="${escapeHtml(selectedLoc.id)}" title="Quitar imagen"><i class="fas fa-image"></i>✕</button>`
+                                      : ""
+                                  }
+                                  ${selectedLoc.isCustom
+                                      ? `<button type="button" class="do-map-btn do-map-btn-danger" data-map-act="delete-custom-loc" data-loc-id="${escapeHtml(selectedLoc.id)}" title="Eliminar ubicación personalizada"><i class="fas fa-trash"></i></button>`
+                                      : ""
+                                  }
+                              </div>`
+                           : ""
+                       }`
                 }
             </div>
         </aside>`
         : "";
 
-    // 5. Cajón GM de activación de ubicaciones
+    // 5. Cajón GM de activación de ubicaciones (+ añadir nueva)
     const gmDrawerHtml =
         isGM && _state.gmDrawerOpen
             ? `
@@ -433,6 +480,11 @@ function renderModalContent(scene) {
                             <span>${escapeHtml(loc.name)}</span>
                         </label>`)
                         .join("")}
+                </div>
+                <div class="do-map-gm-drawer-foot">
+                    <button type="button" class="do-map-btn do-map-btn-showall" data-map-act="add-custom-loc" style="width:100%; justify-content:center;">
+                        <i class="fas fa-plus"></i> Nuevo sitio
+                    </button>
                 </div>
             </div>`
             : "";
@@ -576,6 +628,68 @@ function bindModalEvents(modal, scene, data, isGM) {
             });
             renderModalContent(scene);
         });
+
+        modal.querySelector('[data-map-act="edit-loc-text"]')?.addEventListener("click", (ev) => {
+            _state.editingLocId = ev.currentTarget.dataset.locId;
+            renderModalContent(scene);
+        });
+
+        modal.querySelector('[data-map-act="cancel-loc-edit"]')?.addEventListener("click", () => {
+            _state.editingLocId = null;
+            renderModalContent(scene);
+        });
+
+        modal.querySelector('[data-map-act="save-loc-edit"]')?.addEventListener("click", async (ev) => {
+            const locId = ev.currentTarget.dataset.locId;
+            const nameVal = modal.querySelector('[data-edit-field="name"]')?.value?.trim() || "Ubicación";
+            const subVal = modal.querySelector('[data-edit-field="subtitle"]')?.value?.trim() || "";
+            const descVal = modal.querySelector('[data-edit-field="desc"]')?.value?.trim() || "";
+            await saveMapDataPatch(scene, (draft) => {
+                draft.locations[locId] = {
+                    ...(draft.locations[locId] || {}),
+                    name: nameVal,
+                    subtitle: subVal,
+                    desc: descVal
+                };
+            });
+            _state.editingLocId = null;
+            renderModalContent(scene);
+        });
+
+        modal.querySelector('[data-map-act="add-custom-loc"]')?.addEventListener("click", async () => {
+            const newId = `custom_${Date.now()}`;
+            await saveMapDataPatch(scene, (draft) => {
+                if (!Array.isArray(draft.customLocations)) draft.customLocations = [];
+                draft.customLocations.push({
+                    id: newId,
+                    name: "Nuevo sitio",
+                    subtitle: "",
+                    desc: "",
+                    visible: true,
+                    xPct: 50,
+                    yPct: 50,
+                    img: "",
+                    icon: "fa-location-dot"
+                });
+            });
+            _state.selectedId = newId;
+            _state.editingLocId = newId;
+            _state.gmDrawerOpen = false;
+            renderModalContent(scene);
+        });
+
+        modal.querySelector('[data-map-act="delete-custom-loc"]')?.addEventListener("click", async (ev) => {
+            const locId = ev.currentTarget.dataset.locId;
+            await saveMapDataPatch(scene, (draft) => {
+                if (Array.isArray(draft.customLocations)) {
+                    draft.customLocations = draft.customLocations.filter((c) => c.id !== locId);
+                }
+                if (draft.locations) delete draft.locations[locId];
+            });
+            _state.selectedId = null;
+            _state.editingLocId = null;
+            renderModalContent(scene);
+        });
     }
 
     // Interacción con la chincheta de posición del grupo (siempre arrastrable por el GM)
@@ -663,6 +777,7 @@ function bindModalEvents(modal, scene, data, isGM) {
                 dragged = false;
                 return;
             }
+            _state.editingLocId = null;
             _state.selectedId = _state.selectedId === locId ? null : locId;
             renderModalContent(scene);
         });
