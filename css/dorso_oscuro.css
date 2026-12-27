@@ -5015,6 +5015,29 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     box-shadow: 0 0 18px rgba(250, 204, 21, 0.7), 0 4px 12px rgba(0, 0, 0, 0.85);
 }
 
+/* Pines de lugares emblemáticos de Oslo (ambientación: latón/pizarra discreto) */
+.do-map-pin.is-landmark .do-map-pin-dot {
+    width: 24px;
+    height: 24px;
+    font-size: 10.5px;
+    background: radial-gradient(circle at 35% 30%, #64748b, #334155 72%, #0f172a 100%);
+    border: 1.5px solid #cbd5e1;
+    color: #f1f5f9;
+}
+
+.do-map-pin.is-landmark .do-map-pin-label {
+    background: rgba(15, 23, 42, 0.82);
+    border-color: rgba(148, 163, 184, 0.45);
+    color: #e2e8f0;
+    font-size: 10px;
+    opacity: 0.88;
+}
+
+.do-map-pin.is-landmark:hover .do-map-pin-label,
+.do-map-pin.is-landmark.is-selected .do-map-pin-label {
+    opacity: 1;
+}
+
 .do-map-pin-label {
     background: rgba(15, 11, 9, 0.88);
     color: #f5e6c8;

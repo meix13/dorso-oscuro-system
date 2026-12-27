@@ -131,6 +131,103 @@ export const DEFAULT_LOCATIONS = [
         visible: false,
         img: "",
         icon: "fa-cross"
+    },
+    // --- 8 Lugares emblemáticos de Oslo (ambientación, visibles desde el inicio) ---
+    {
+        id: "oslo_palacio_real",
+        name: "Palacio Real (Slottet)",
+        subtitle: "Slottsparken — Centro-oeste",
+        desc: "Residencia oficial de la monarquía noruega, coronando la colina al final de Karl Johans gate y rodeada por los jardines de Slottsparken.",
+        xPct: 41.5,
+        yPct: 45.5,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-crown"
+    },
+    {
+        id: "oslo_ayuntamiento",
+        name: "Ayuntamiento de Oslo",
+        subtitle: "Rådhuset — Muelle de Aker Brygge",
+        desc: "Inconfundible edificio de ladrillo rojo con dos torres gemelas frente al fiordo, sede cada diciembre de la ceremonia del Premio Nobel de la Paz.",
+        xPct: 45.5,
+        yPct: 55.5,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-landmark"
+    },
+    {
+        id: "oslo_fortaleza_akershus",
+        name: "Fortaleza de Akershus",
+        subtitle: "Promontorio del puerto — Siglo XIV",
+        desc: "Antiguo castillo medieval y bastión militar que vigila la entrada marítima de Oslo, con murallas de piedra, fosos y vistas al fiordo.",
+        xPct: 50.0,
+        yPct: 60.5,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-chess-rook"
+    },
+    {
+        id: "oslo_catedral",
+        name: "Catedral de Oslo (Domkirke)",
+        subtitle: "Stortorvet — Casco antiguo",
+        desc: "Templo barroco consagrado en 1697 en pleno corazón de la ciudad, rodeado de soportales antiguos, floristerías y el trasiego del centro.",
+        xPct: 52.0,
+        yPct: 48.0,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-place-of-worship"
+    },
+    {
+        id: "oslo_opera",
+        name: "Ópera de Oslo (Operahuset)",
+        subtitle: "Bjørvika — Frente marítimo",
+        desc: "Icónico edificio contemporáneo de mármol blanco y cristal que parece emerger directamente de las aguas frías del fiordo de Oslo.",
+        xPct: 58.5,
+        yPct: 58.0,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-music"
+    },
+    {
+        id: "oslo_estacion_central",
+        name: "Estación Central (Oslo S)",
+        subtitle: "Jernbanetorget — Nodo ferroviario",
+        desc: "Principal estación de trenes de Noruega y enlace con todas las líneas de metro. Un hervidero constante de viajeros a cualquier hora.",
+        xPct: 57.5,
+        yPct: 52.5,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-train"
+    },
+    {
+        id: "oslo_parque_vigeland",
+        name: "Parque Vigeland",
+        subtitle: "Frognerparken — Oeste de Oslo",
+        desc: "El mayor parque escultórico del mundo dedicado a un solo artista, poblado por más de doscientas figuras de granito y bronce al aire libre.",
+        xPct: 30.5,
+        yPct: 38.0,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-leaf"
+    },
+    {
+        id: "oslo_mercado_mathallen",
+        name: "Mercado de Mathallen",
+        subtitle: "Vulkan — Orilla del río Akerselva",
+        desc: "Antigua nave industrial de ladrillo junto al río Akerselva reconvertida en animado mercado gastronómico, cafés y puestos locales.",
+        xPct: 53.5,
+        yPct: 33.5,
+        visible: true,
+        isLandmark: true,
+        img: "",
+        icon: "fa-store"
     }
 ];
 
@@ -389,7 +486,7 @@ function renderModalContent(scene) {
             }
             return `
             <button type="button"
-                    class="do-map-pin ${isSel ? "is-selected" : ""} ${isGhost ? "is-ghost" : ""} ${_state.moveMode ? "is-movable" : ""}"
+                    class="do-map-pin ${loc.isLandmark ? "is-landmark" : ""} ${isSel ? "is-selected" : ""} ${isGhost ? "is-ghost" : ""} ${_state.moveMode ? "is-movable" : ""}"
                     data-loc-id="${escapeHtml(loc.id)}"
                     style="left:${loc.xPct}%; top:${loc.yPct}%;">
                 <span class="do-map-pin-dot"><i class="fas ${escapeHtml(loc.icon || "fa-location-dot")}"></i></span>
