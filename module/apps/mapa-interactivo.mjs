@@ -346,13 +346,13 @@ function _onKeyDown(ev) {
     }
 }
 
-export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Mapa de Oslo") {
+export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Dorso Oscuro: El Último Vagón — OSLO") {
     const sc = scene || canvas?.scene;
     if (!sc) return;
 
     _state.sceneId = sc.id;
     _state.mapSrc = mapSrc || DEFAULT_OSLO_EMPTY_MAP;
-    _state.mapTitle = mapTitle || "Mapa de Oslo";
+    _state.mapTitle = mapTitle || "Dorso Oscuro: El Último Vagón — OSLO";
     _state.selectedId = null;
     _state.moveMode = false;
 
@@ -620,6 +620,10 @@ function renderModalContent(scene) {
             <div class="do-map-canvas-wrap">
                 <div class="do-map-frame">
                     <img class="do-map-base-img" src="${escapeHtml(_state.mapSrc)}" alt="${escapeHtml(_state.mapTitle)}" draggable="false" />
+                    <div class="do-map-cartouche" aria-hidden="true">
+                        <span class="do-map-cartouche-sub">DORSO OSCURO · EL ÚLTIMO VAGÓN</span>
+                        <span class="do-map-cartouche-main">${escapeHtml(_state.mapTitle)}</span>
+                    </div>
                     ${prevNotesHtml}
                     <div class="do-map-pins-layer">
                         ${pinsHtml}

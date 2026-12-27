@@ -4957,6 +4957,46 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
     pointer-events: none;
 }
 
+/* Cartela cartográfica vintage en la parte superior del mapa */
+.do-map-cartouche {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 24px 7px;
+    background: linear-gradient(180deg, rgba(22, 16, 12, 0.88) 0%, rgba(14, 10, 8, 0.84) 100%);
+    border: 1px solid rgba(217, 175, 110, 0.65);
+    outline: 2px solid rgba(20, 14, 10, 0.7);
+    border-radius: 3px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.72), inset 0 0 12px rgba(217, 175, 110, 0.12);
+    text-align: center;
+}
+
+.do-map-cartouche-sub {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(8.5px, 0.72vw, 10.5px);
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: #d9a763;
+    line-height: 1.2;
+}
+
+.do-map-cartouche-main {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(13px, 1.35vw, 20px);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #f6ebd4;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    line-height: 1.25;
+}
+
 .do-map-pins-layer {
     position: absolute;
     inset: 0;
