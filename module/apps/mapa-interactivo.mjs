@@ -190,7 +190,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 58.0,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/opera_oslo.jpg",
         icon: "fa-music"
     },
     {
@@ -202,7 +202,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 52.5,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/estacion_central.jpg",
         icon: "fa-train"
     },
     {
@@ -214,7 +214,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 38.0,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/parque_vigeland.jpg",
         icon: "fa-leaf"
     },
     {
@@ -226,7 +226,7 @@ export const DEFAULT_LOCATIONS = [
         yPct: 33.5,
         visible: true,
         isLandmark: true,
-        img: "",
+        img: "systems/dorso_oscuro/assets/oslo_lugares/mercado_mathallen.jpg",
         icon: "fa-store"
     }
 ];
