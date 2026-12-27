@@ -567,7 +567,6 @@ function bindModalEvents(modal, scene, data, isGM) {
                 }
             });
             await fp.browse();
-            if (fp.element) fp.element.style.zIndex = "100020";
         });
 
         modal.querySelector('[data-map-act="clear-loc-img"]')?.addEventListener("click", async (ev) => {
