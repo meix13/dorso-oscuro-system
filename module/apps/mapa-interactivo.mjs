@@ -252,7 +252,8 @@ let _state = {
     selectedId: null,
     editingLocId: null,
     moveMode: false,
-    gmDrawerOpen: false
+    gmDrawerOpen: false,
+    sharedAll: false
 };
 
 function escapeHtml(str) {
@@ -330,8 +331,10 @@ export function cerrarMapaInteractivo() {
     window.removeEventListener("keydown", _onKeyDown);
     document.getElementById(MODAL_ID)?.remove();
     _state.selectedId = null;
+    _state.editingLocId = null;
     _state.moveMode = false;
     _state.gmDrawerOpen = false;
+    _state.sharedAll = false;
 }
 
 function _onKeyDown(ev) {
@@ -346,7 +349,7 @@ function _onKeyDown(ev) {
     }
 }
 
-export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Dorso Oscuro: El Último Vagón — OSLO") {
+export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Dorso Oscuro: El Último Vagón — OSLO", { sharedAll = false } = {}) {
     const sc = scene || canvas?.scene;
     if (!sc) return;
 
@@ -354,7 +357,9 @@ export function abrirMapaInteractivo(scene, mapSrc, mapTitle = "Dorso Oscuro: El
     _state.mapSrc = mapSrc || DEFAULT_OSLO_EMPTY_MAP;
     _state.mapTitle = mapTitle || "Dorso Oscuro: El Último Vagón — OSLO";
     _state.selectedId = null;
+    _state.editingLocId = null;
     _state.moveMode = false;
+    _state.sharedAll = Boolean(sharedAll);
 
     document.getElementById(MODAL_ID)?.remove();
     const modal = document.createElement("div");
@@ -381,7 +386,7 @@ export function abrirMapaParaTodos(scene = null) {
     const mapSrc = sc.getFlag(SYSTEM_ID, "pizarraMapa") || DEFAULT_OSLO_EMPTY_MAP;
     const mapTitle = sc.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Oslo";
 
-    abrirMapaInteractivo(sc, mapSrc, mapTitle);
+    abrirMapaInteractivo(sc, mapSrc, mapTitle, { sharedAll: true });
     try {
         game.socket?.emit(SOCKET_CHANNEL, {
             type: "pizarraMapa",
@@ -424,7 +429,7 @@ export function inicializarSocketMapaInteractivo() {
 
             if (payload.action === "openAll") {
                 const sc = game.scenes?.get(payload.sceneId) || canvas?.scene;
-                if (sc) abrirMapaInteractivo(sc, payload.mapSrc, payload.mapTitle);
+                if (sc) abrirMapaInteractivo(sc, payload.mapSrc, payload.mapTitle, { sharedAll: true });
             } else if (payload.action === "closeAll") {
                 cerrarMapaInteractivo();
             }
@@ -441,6 +446,7 @@ export function refrescarMapaInteractivoSiAbierto(scene) {
 function renderModalContent(scene) {
     const modal = document.getElementById(MODAL_ID);
     if (!modal) return;
+    modal.dataset.sharedAll = _state.sharedAll ? "true" : "false";
 
     const isGM = Boolean(game.user?.isGM);
     const data = getMergedMapData(scene);
