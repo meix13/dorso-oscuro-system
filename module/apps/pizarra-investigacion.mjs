@@ -3,6 +3,8 @@ import { TrasfondoEquipoApp } from "./trasfondo-equipo.mjs";
 
 const SYSTEM_ID = "dorso_oscuro";
 const OVERLAY_ID = "do-pizarra-investigacion";
+const MAP_LAYOUT_KEY = "__MAPA__";
+const DEFAULT_OSLO_MAP = "systems/dorso_oscuro/assets/mapa_oslo.jpeg";
 
 let _redThreadMode = false;
 let _redThreadStartActorId = null;
@@ -34,7 +36,9 @@ function getScenePizarraConfig(scene) {
         layout: scene.getFlag(SYSTEM_ID, "pizarraLayout") || {},
         hilos: scene.getFlag(SYSTEM_ID, "pizarraHilos") || [],
         notas: scene.getFlag(SYSTEM_ID, "pizarraNotas") || {},
-        fondoPersonalizado: scene.getFlag(SYSTEM_ID, "pizarraFondo") || ""
+        fondoPersonalizado: scene.getFlag(SYSTEM_ID, "pizarraFondo") || "",
+        mapa: scene.getFlag(SYSTEM_ID, "pizarraMapa") || "",
+        mapaTitulo: scene.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Investigación"
     };
 }
 
@@ -105,8 +109,49 @@ function buildDossierSummary(actor, customNotesMap) {
 export function destruirPizarraInvestigacion() {
     _redThreadMode = false;
     _redThreadStartActorId = null;
+    document.getElementById("do-piz-map-lightbox")?.remove();
     document.getElementById(OVERLAY_ID)?.remove();
     document.body.classList.remove("do-pizarra-active");
+}
+
+function abrirMapaAmpliado(src, titulo = "Mapa") {
+    if (!src) return;
+    document.getElementById("do-piz-map-lightbox")?.remove();
+
+    const lb = document.createElement("div");
+    lb.id = "do-piz-map-lightbox";
+    lb.innerHTML = `
+        <div class="do-piz-lb-stage">
+            <img class="do-piz-lb-img" src="${escapeHtml(src)}" alt="${escapeHtml(titulo)}" />
+        </div>
+        <div class="do-piz-lb-bar">
+            <span><i class="fas fa-map-marked-alt"></i> ${escapeHtml(titulo)}</span>
+            <button type="button" class="do-piz-lb-close"><i class="fas fa-times"></i> Cerrar</button>
+        </div>
+    `;
+
+    const stage = lb.querySelector(".do-piz-lb-stage");
+    const img = lb.querySelector(".do-piz-lb-img");
+    const closeLb = () => {
+        window.removeEventListener("keydown", onEsc);
+        lb.remove();
+    };
+    const onEsc = (e) => {
+        if (e.key === "Escape") closeLb();
+    };
+
+    img.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stage.classList.toggle("is-zoomed");
+    });
+
+    lb.querySelector(".do-piz-lb-close").addEventListener("click", closeLb);
+    lb.addEventListener("click", (e) => {
+        if (e.target === lb) closeLb();
+    });
+    window.addEventListener("keydown", onEsc);
+
+    document.body.appendChild(lb);
 }
 
 export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
@@ -188,6 +233,23 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
         })
         .join("");
 
+    const mapaPos = cfg.layout?.[MAP_LAYOUT_KEY] || { xPct: 72, yPct: 14, rot: 1.4 };
+    const isMapStart = _redThreadMode && _redThreadStartActorId === MAP_LAYOUT_KEY;
+    const mapaHtml = cfg.mapa
+        ? `
+        <article class="do-piz-map-card ${isGM ? "is-draggable" : ""} ${isMapStart ? "is-thread-origin" : ""}"
+                 data-actor-id="${MAP_LAYOUT_KEY}"
+                 style="left:${mapaPos.xPct}%; top:${mapaPos.yPct}%; --do-rot:${mapaPos.rot ?? 1.4}deg;">
+            <span class="do-piz-pin do-piz-pin-l" aria-hidden="true"></span>
+            <span class="do-piz-pin-r" aria-hidden="true"></span>
+            <div class="do-piz-map-img-wrap">
+                <img src="${escapeHtml(cfg.mapa)}" alt="${escapeHtml(cfg.mapaTitulo)}" draggable="false" />
+                <span class="do-piz-map-zoom-badge"><i class="fas fa-search-plus"></i> Ampliar</span>
+            </div>
+            <div class="do-piz-map-label">${escapeHtml(cfg.mapaTitulo)}</div>
+        </article>`
+        : "";
+
     overlay.innerHTML = `
         <div class="do-piz-vignette"></div>
         <header class="do-piz-header">
@@ -201,7 +263,8 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
         ${gmToolbarHtml}
         <svg class="do-piz-threads-svg" xmlns="http://www.w3.org/2000/svg"></svg>
         <div class="do-piz-stage">
-            ${foliosHtml || `<div class="do-piz-empty">No hay personajes configurados en esta pizarra.</div>`}
+            ${foliosHtml || (!mapaHtml ? `<div class="do-piz-empty">No hay personajes configurados en esta pizarra.</div>` : "")}
+            ${mapaHtml}
         </div>
     `;
 
@@ -225,6 +288,92 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
             if (_redThreadMode) {
                 ui.notifications?.info("Modo Hilo Rojo: haz clic en un folio y luego en otro para unirlos. Clic en un hilo para borrarlo.");
             }
+        });
+    }
+
+    // Interacción con el mapa clavado (arrastre para GM + clic para abrir en grande o conectar hilo rojo)
+    const mapCardEl = overlay.querySelector(".do-piz-map-card");
+    if (mapCardEl) {
+        let mapMoved = false;
+        if (isGM) {
+            mapCardEl.addEventListener("pointerdown", (ev) => {
+                if (ev.button !== 0 || _redThreadMode) return;
+                mapMoved = false;
+                const startX = ev.clientX;
+                const startY = ev.clientY;
+                const stageRect = overlay.getBoundingClientRect();
+                const cardRect = mapCardEl.getBoundingClientRect();
+                const offsetX = startX - cardRect.left;
+                const offsetY = startY - cardRect.top;
+
+                const onMove = (e) => {
+                    if (Math.hypot(e.clientX - startX, e.clientY - startY) > 5) {
+                        mapMoved = true;
+                        mapCardEl.classList.add("is-dragging");
+                    }
+                    if (!mapMoved) return;
+                    const nx = Math.min(Math.max(e.clientX - stageRect.left - offsetX, 8), stageRect.width - cardRect.width - 8);
+                    const ny = Math.min(Math.max(e.clientY - stageRect.top - offsetY, 72), stageRect.height - cardRect.height - 8);
+                    const xPct = (nx / Math.max(1, stageRect.width)) * 100;
+                    const yPct = (ny / Math.max(1, stageRect.height)) * 100;
+                    mapCardEl.style.left = `${xPct.toFixed(2)}%`;
+                    mapCardEl.style.top = `${yPct.toFixed(2)}%`;
+                    dibujarHilosRojos(overlay, scene, cfg.hilos || [], isGM);
+                };
+
+                const onUp = async () => {
+                    window.removeEventListener("pointermove", onMove);
+                    window.removeEventListener("pointerup", onUp);
+                    mapCardEl.classList.remove("is-dragging");
+                    if (!mapMoved) return;
+                    const prevLayout = foundry.utils.deepClone(scene.getFlag(SYSTEM_ID, "pizarraLayout") || {});
+                    prevLayout[MAP_LAYOUT_KEY] = {
+                        xPct: parseFloat(mapCardEl.style.left) || 72,
+                        yPct: parseFloat(mapCardEl.style.top) || 14,
+                        rot: prevLayout[MAP_LAYOUT_KEY]?.rot ?? 1.4
+                    };
+                    await scene.setFlag(SYSTEM_ID, "pizarraLayout", prevLayout);
+                };
+
+                window.addEventListener("pointermove", onMove);
+                window.addEventListener("pointerup", onUp);
+            });
+        }
+
+        mapCardEl.addEventListener("click", async (ev) => {
+            if (mapMoved) {
+                mapMoved = false;
+                return;
+            }
+            ev.preventDefault();
+
+            if (isGM && _redThreadMode) {
+                if (!_redThreadStartActorId) {
+                    _redThreadStartActorId = MAP_LAYOUT_KEY;
+                    mapCardEl.classList.add("is-thread-origin");
+                    return;
+                }
+                if (_redThreadStartActorId === MAP_LAYOUT_KEY) {
+                    _redThreadStartActorId = null;
+                    mapCardEl.classList.remove("is-thread-origin");
+                    return;
+                }
+                const hilos = foundry.utils.deepClone(scene.getFlag(SYSTEM_ID, "pizarraHilos") || []);
+                const exists = hilos.some(
+                    (h) =>
+                        (h.from === _redThreadStartActorId && h.to === MAP_LAYOUT_KEY) ||
+                        (h.from === MAP_LAYOUT_KEY && h.to === _redThreadStartActorId)
+                );
+                if (!exists) {
+                    hilos.push({ from: _redThreadStartActorId, to: MAP_LAYOUT_KEY });
+                    await scene.setFlag(SYSTEM_ID, "pizarraHilos", hilos);
+                }
+                _redThreadStartActorId = null;
+                overlay.querySelectorAll(".is-thread-origin").forEach((el) => el.classList.remove("is-thread-origin"));
+                return;
+            }
+
+            abrirMapaAmpliado(cfg.mapa, cfg.mapaTitulo);
         });
     }
 
@@ -357,8 +506,8 @@ function dibujarHilosRojos(overlay, scene, hilos, isGM) {
 
     for (let i = 0; i < hilos.length; i++) {
         const h = hilos[i];
-        const aEl = overlay.querySelector(`.do-piz-folio[data-actor-id="${h.from}"] .do-piz-pin`);
-        const bEl = overlay.querySelector(`.do-piz-folio[data-actor-id="${h.to}"] .do-piz-pin`);
+        const aEl = overlay.querySelector(`[data-actor-id="${h.from}"] .do-piz-pin`);
+        const bEl = overlay.querySelector(`[data-actor-id="${h.to}"] .do-piz-pin`);
         if (!aEl || !bEl) continue;
 
         const ra = aEl.getBoundingClientRect();
@@ -398,6 +547,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
     const subtitulo = scene.getFlag(SYSTEM_ID, "pizarraSubtitulo") || "Tablero de casos e investigadores";
     const selectedIds = scene.getFlag(SYSTEM_ID, "pizarraActorIds");
     const notas = scene.getFlag(SYSTEM_ID, "pizarraNotas") || {};
+    const mapa = scene.getFlag(SYSTEM_ID, "pizarraMapa") || "";
+    const mapaTitulo = scene.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Oslo";
 
     const checksHtml = allPJs
         .map((a) => {
@@ -434,6 +585,15 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                     <input type="text" name="pizarraSubtitulo" value="${escapeHtml(subtitulo)}" placeholder="Ej. Expedientes — Oslo 2026" style="width:100%;" />
                 </div>
             </div>
+            <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid rgba(139,92,46,0.45);border-radius:6px;background:rgba(0,0,0,0.08);">
+                <div style="font-size:12px;font-weight:700;"><i class="fas fa-map-marked-alt"></i> Mapa clavado en la pizarra (clic para ampliar)</div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="text" name="pizarraMapa" value="${escapeHtml(mapa)}" placeholder="Ruta de imagen del mapa (vacío = sin mapa)" style="flex:1;font-size:12px;" />
+                    <button type="button" class="do-piz-browse-map" style="width:auto;padding:3px 8px;font-size:12px;" title="Elegir imagen del servidor"><i class="fas fa-folder-open"></i></button>
+                    <button type="button" class="do-piz-preset-oslo" style="width:auto;padding:3px 8px;font-size:12px;" title="Usar Mapa de Oslo (El Último Vagón)">Oslo</button>
+                </div>
+                <input type="text" name="pizarraMapaTitulo" value="${escapeHtml(mapaTitulo)}" placeholder="Etiqueta bajo el mapa (ej. Mapa de Oslo)" style="font-size:12px;" />
+            </div>
             <div>
                 <div style="font-size:12px;font-weight:700;margin-bottom:5px;">Personajes en la pizarra y nota corta opcional:</div>
                 <div style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;padding-right:4px;">
@@ -456,6 +616,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                         const nextActive = Boolean(root.querySelector('input[name="pizarraActiva"]')?.checked);
                         const nextTitulo = root.querySelector('input[name="pizarraTitulo"]')?.value?.trim() || "";
                         const nextSub = root.querySelector('input[name="pizarraSubtitulo"]')?.value?.trim() || "";
+                        const nextMapa = root.querySelector('input[name="pizarraMapa"]')?.value?.trim() || "";
+                        const nextMapaTitulo = root.querySelector('input[name="pizarraMapaTitulo"]')?.value?.trim() || "Mapa de Investigación";
                         const chosenIds = Array.from(root.querySelectorAll(".do-piz-actor-chk:checked")).map((c) => c.value);
                         const nextNotas = {};
                         root.querySelectorAll(".do-piz-actor-note").forEach((inp) => {
@@ -467,6 +629,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                             [`flags.${SYSTEM_ID}.pizarraActiva`]: nextActive,
                             [`flags.${SYSTEM_ID}.pizarraTitulo`]: nextTitulo,
                             [`flags.${SYSTEM_ID}.pizarraSubtitulo`]: nextSub,
+                            [`flags.${SYSTEM_ID}.pizarraMapa`]: nextMapa,
+                            [`flags.${SYSTEM_ID}.pizarraMapaTitulo`]: nextMapaTitulo,
                             [`flags.${SYSTEM_ID}.pizarraActorIds`]: chosenIds,
                             [`flags.${SYSTEM_ID}.pizarraNotas`]: nextNotas
                         });
@@ -478,7 +642,28 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                     label: "Cancelar"
                 }
             },
-            default: "save"
+            default: "save",
+            render: (html) => {
+                const root = html[0];
+                const mapInput = root?.querySelector('input[name="pizarraMapa"]');
+                const titleInput = root?.querySelector('input[name="pizarraMapaTitulo"]');
+                root?.querySelector(".do-piz-browse-map")?.addEventListener("click", async () => {
+                    const FP = foundry?.applications?.apps?.FilePicker?.implementation || globalThis.FilePicker;
+                    if (!FP) return;
+                    const fp = new FP({
+                        type: "image",
+                        current: mapInput?.value || "",
+                        callback: (path) => {
+                            if (mapInput) mapInput.value = path;
+                        }
+                    });
+                    await fp.browse();
+                });
+                root?.querySelector(".do-piz-preset-oslo")?.addEventListener("click", () => {
+                    if (mapInput) mapInput.value = DEFAULT_OSLO_MAP;
+                    if (titleInput && !titleInput.value.trim()) titleInput.value = "Mapa de Oslo";
+                });
+            }
         },
         { width: 580 }
     ).render(true);

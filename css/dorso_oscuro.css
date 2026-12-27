@@ -4655,3 +4655,171 @@ body.do-neon-theme-active #scene-controls .ui-control:hover {
 .do-clk-link-btn:hover {
     color: #f6d598;
 }
+
+/* ==========================================================================
+   PIZARRA DE INVESTIGACIÓN — MAPA CLAVADO Y VISOR AMPLIADO (LIGHTBOX)
+   ========================================================================== */
+.do-piz-map-card {
+    position: absolute;
+    width: 310px;
+    padding: 10px 10px 8px;
+    background: #ece2cc;
+    border: 1px solid rgba(90, 62, 34, 0.55);
+    border-radius: 3px;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.58), 0 2px 5px rgba(0, 0, 0, 0.35);
+    transform: rotate(var(--do-rot, 1.2deg));
+    cursor: pointer;
+    z-index: 6;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    user-select: none;
+}
+
+.do-piz-map-card:hover {
+    transform: rotate(0deg) scale(1.03);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.72), 0 0 0 2px rgba(217, 138, 71, 0.65);
+    z-index: 15;
+}
+
+.do-piz-map-card.is-dragging {
+    cursor: grabbing;
+    opacity: 0.94;
+    z-index: 25;
+}
+
+.do-piz-map-card .do-piz-pin-l,
+.do-piz-map-card .do-piz-pin-r {
+    position: absolute;
+    top: -6px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f87171, #991b1b 72%, #450a0a 100%);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+}
+
+.do-piz-map-card .do-piz-pin-l { left: 16px; }
+.do-piz-map-card .do-piz-pin-r { right: 16px; }
+
+.do-piz-map-img-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    border: 1px solid rgba(60, 42, 24, 0.45);
+    background: #1b1610;
+}
+
+.do-piz-map-img-wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+    pointer-events: none;
+}
+
+.do-piz-map-zoom-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    background: rgba(14, 11, 9, 0.82);
+    color: #f3d59b;
+    border: 1px solid rgba(217, 138, 71, 0.6);
+    border-radius: 999px;
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    opacity: 0.85;
+    transition: opacity 0.15s ease;
+}
+
+.do-piz-map-card:hover .do-piz-map-zoom-badge {
+    opacity: 1;
+}
+
+.do-piz-map-label {
+    margin-top: 6px;
+    text-align: center;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #2f2013;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+}
+
+/* Visor ampliado del mapa (Lightbox) */
+#do-piz-map-lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    background: rgba(6, 5, 8, 0.92);
+    backdrop-filter: blur(5px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 12px;
+    animation: do-piz-fadein 0.2s ease-out;
+}
+
+@keyframes do-piz-fadein {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+#do-piz-map-lightbox .do-piz-lb-stage {
+    position: relative;
+    max-width: 94vw;
+    max-height: 86vh;
+    overflow: auto;
+    border-radius: 6px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.92), 0 0 0 1px rgba(217, 138, 71, 0.35);
+    background: #0d0a08;
+}
+
+#do-piz-map-lightbox .do-piz-lb-img {
+    display: block;
+    max-width: 92vw;
+    max-height: 84vh;
+    width: auto;
+    height: auto;
+    cursor: zoom-in;
+    transition: transform 0.2s ease;
+}
+
+#do-piz-map-lightbox .do-piz-lb-stage.is-zoomed .do-piz-lb-img {
+    max-width: none;
+    max-height: none;
+    width: 165vw;
+    cursor: zoom-out;
+}
+
+#do-piz-map-lightbox .do-piz-lb-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #efe6d8;
+    font-family: Georgia, serif;
+    font-size: 14px;
+}
+
+#do-piz-map-lightbox .do-piz-lb-close {
+    background: rgba(127, 29, 29, 0.88);
+    color: #fff;
+    border: 1px solid #f87171;
+    border-radius: 999px;
+    padding: 5px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    width: auto;
+    margin: 0;
+}
+
+#do-piz-map-lightbox .do-piz-lb-close:hover {
+    background: #b91c1c;
+}
+
