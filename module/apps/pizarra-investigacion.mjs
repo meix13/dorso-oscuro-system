@@ -35,6 +35,9 @@ function getScenePizarraConfig(scene) {
     if (!scene) return null;
     const active = Boolean(scene.getFlag(SYSTEM_ID, "pizarraActiva"));
     if (!active) return null;
+    const mapa = scene.getFlag(SYSTEM_ID, "pizarraMapa") || "";
+    const mapaActivoFlag = scene.getFlag(SYSTEM_ID, "pizarraMapaActivo");
+    const mapaActivo = mapaActivoFlag === undefined ? Boolean(mapa) : Boolean(mapaActivoFlag);
     return {
         active: true,
         titulo: scene.getFlag(SYSTEM_ID, "pizarraTitulo") || game.world?.title || "Expedientes de Investigación",
@@ -44,7 +47,8 @@ function getScenePizarraConfig(scene) {
         hilos: scene.getFlag(SYSTEM_ID, "pizarraHilos") || [],
         notas: scene.getFlag(SYSTEM_ID, "pizarraNotas") || {},
         fondoPersonalizado: scene.getFlag(SYSTEM_ID, "pizarraFondo") || "",
-        mapa: scene.getFlag(SYSTEM_ID, "pizarraMapa") || "",
+        mapa,
+        mapaActivo,
         mapaTitulo: scene.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Investigación"
     };
 }
@@ -243,7 +247,7 @@ export function renderizarPizarraInvestigacion(scene = canvas?.scene) {
 
     const mapaPos = cfg.layout?.[MAP_LAYOUT_KEY] || { xPct: 72, yPct: 14, rot: 1.4 };
     const isMapStart = _redThreadMode && _redThreadStartActorId === MAP_LAYOUT_KEY;
-    const mapaHtml = cfg.mapa
+    const mapaHtml = cfg.mapaActivo && cfg.mapa
         ? `
         <article class="do-piz-map-card ${isGM ? "is-draggable" : ""} ${isMapStart ? "is-thread-origin" : ""}"
                  data-actor-id="${MAP_LAYOUT_KEY}"
@@ -556,6 +560,8 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
     const selectedIds = scene.getFlag(SYSTEM_ID, "pizarraActorIds");
     const notas = scene.getFlag(SYSTEM_ID, "pizarraNotas") || {};
     const mapa = scene.getFlag(SYSTEM_ID, "pizarraMapa") || "";
+    const mapaActivoFlag = scene.getFlag(SYSTEM_ID, "pizarraMapaActivo");
+    const mapaActivo = mapaActivoFlag === undefined ? Boolean(mapa) : Boolean(mapaActivoFlag);
     const mapaTitulo = scene.getFlag(SYSTEM_ID, "pizarraMapaTitulo") || "Mapa de Oslo";
 
     const checksHtml = allPJs
@@ -578,8 +584,29 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
         .join("");
 
     const content = `
-        <div style="display:flex;flex-direction:column;gap:10px;padding:4px 2px;">
-            <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;">
+        <style>
+            .do-piz-cfg input[type="text"] {
+                color: #f1f5f9 !important;
+                background: rgba(15, 23, 36, 0.88) !important;
+                border: 1px solid rgba(148, 163, 184, 0.45) !important;
+                caret-color: #f1f5f9 !important;
+                padding: 4px 8px;
+                border-radius: 4px;
+            }
+            .do-piz-cfg input[type="text"]:focus {
+                border-color: #60a5fa !important;
+                box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.45) !important;
+            }
+            .do-piz-cfg input[type="text"]::placeholder {
+                color: #94a3b8 !important;
+                opacity: 1 !important;
+            }
+            .do-piz-cfg .do-piz-map-fields.is-disabled {
+                opacity: 0.5;
+            }
+        </style>
+        <div class="do-piz-cfg" style="display:flex;flex-direction:column;gap:10px;padding:4px 2px;">
+            <label style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;cursor:pointer;">
                 <input type="checkbox" name="pizarraActiva" ${active ? "checked" : ""} />
                 Activar Pizarra de Investigación en esta escena («${escapeHtml(scene.name)}»)
             </label>
@@ -594,14 +621,19 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                 </div>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;padding:8px 10px;border:1px solid rgba(139,92,46,0.45);border-radius:6px;background:rgba(0,0,0,0.08);">
-                <div style="font-size:12px;font-weight:700;"><i class="fas fa-map-marked-alt"></i> Mapa clavado en la pizarra (clic para ampliar)</div>
-                <div style="display:flex;gap:6px;align-items:center;">
-                    <input type="text" name="pizarraMapa" value="${escapeHtml(mapa)}" placeholder="Ruta de imagen del mapa (vacío = sin mapa)" style="flex:1;font-size:12px;" />
-                    <button type="button" class="do-piz-browse-map" style="width:auto;padding:3px 8px;font-size:12px;" title="Elegir imagen del servidor"><i class="fas fa-folder-open"></i></button>
-                    <button type="button" class="do-piz-preset-oslo-empty" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa interactivo limpio de Oslo (recomendado)">Oslo Interactivo</button>
-                    <button type="button" class="do-piz-preset-oslo" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa ilustrado con texto de Oslo">Oslo Clásico</button>
+                <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;cursor:pointer;">
+                    <input type="checkbox" name="pizarraMapaActivo" ${mapaActivo ? "checked" : ""} />
+                    <span><i class="fas fa-map-marked-alt"></i> Mostrar mapa clavado en la pizarra (clic para ampliar)</span>
+                </label>
+                <div class="do-piz-map-fields ${mapaActivo ? "" : "is-disabled"}" style="display:flex;flex-direction:column;gap:6px;">
+                    <div style="display:flex;gap:6px;align-items:center;">
+                        <input type="text" name="pizarraMapa" value="${escapeHtml(mapa)}" placeholder="Ruta de imagen del mapa" style="flex:1;font-size:12px;" />
+                        <button type="button" class="do-piz-browse-map" style="width:auto;padding:3px 8px;font-size:12px;" title="Elegir imagen del servidor"><i class="fas fa-folder-open"></i></button>
+                        <button type="button" class="do-piz-preset-oslo-empty" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa interactivo limpio de Oslo (recomendado)">Oslo Interactivo</button>
+                        <button type="button" class="do-piz-preset-oslo" style="width:auto;padding:3px 8px;font-size:12px;" title="Mapa ilustrado con texto de Oslo">Oslo Clásico</button>
+                    </div>
+                    <input type="text" name="pizarraMapaTitulo" value="${escapeHtml(mapaTitulo)}" placeholder="Etiqueta bajo el mapa (ej. Mapa de Oslo)" style="font-size:12px;" />
                 </div>
-                <input type="text" name="pizarraMapaTitulo" value="${escapeHtml(mapaTitulo)}" placeholder="Etiqueta bajo el mapa (ej. Mapa de Oslo)" style="font-size:12px;" />
             </div>
             <div>
                 <div style="font-size:12px;font-weight:700;margin-bottom:5px;">Personajes en la pizarra y nota corta opcional:</div>
@@ -626,6 +658,7 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                         const nextTitulo = root.querySelector('input[name="pizarraTitulo"]')?.value?.trim() || "";
                         const nextSub = root.querySelector('input[name="pizarraSubtitulo"]')?.value?.trim() || "";
                         const nextMapa = root.querySelector('input[name="pizarraMapa"]')?.value?.trim() || "";
+                        const nextMapaActivo = Boolean(root.querySelector('input[name="pizarraMapaActivo"]')?.checked);
                         const nextMapaTitulo = root.querySelector('input[name="pizarraMapaTitulo"]')?.value?.trim() || "Mapa de Investigación";
                         const chosenIds = Array.from(root.querySelectorAll(".do-piz-actor-chk:checked")).map((c) => c.value);
                         const nextNotas = {};
@@ -639,6 +672,7 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                             [`flags.${SYSTEM_ID}.pizarraTitulo`]: nextTitulo,
                             [`flags.${SYSTEM_ID}.pizarraSubtitulo`]: nextSub,
                             [`flags.${SYSTEM_ID}.pizarraMapa`]: nextMapa,
+                            [`flags.${SYSTEM_ID}.pizarraMapaActivo`]: nextMapaActivo,
                             [`flags.${SYSTEM_ID}.pizarraMapaTitulo`]: nextMapaTitulo,
                             [`flags.${SYSTEM_ID}.pizarraActorIds`]: chosenIds,
                             [`flags.${SYSTEM_ID}.pizarraNotas`]: nextNotas
@@ -654,8 +688,15 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
             default: "save",
             render: (html) => {
                 const root = html[0];
+                const mapChk = root?.querySelector('input[name="pizarraMapaActivo"]');
+                const mapFields = root?.querySelector(".do-piz-map-fields");
                 const mapInput = root?.querySelector('input[name="pizarraMapa"]');
                 const titleInput = root?.querySelector('input[name="pizarraMapaTitulo"]');
+
+                mapChk?.addEventListener("change", () => {
+                    mapFields?.classList.toggle("is-disabled", !mapChk.checked);
+                });
+
                 root?.querySelector(".do-piz-browse-map")?.addEventListener("click", async () => {
                     const FP = foundry?.applications?.apps?.FilePicker?.implementation || globalThis.FilePicker;
                     if (!FP) return;
@@ -664,6 +705,10 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                         current: mapInput?.value || "",
                         callback: (path) => {
                             if (mapInput) mapInput.value = path;
+                            if (mapChk && path) {
+                                mapChk.checked = true;
+                                mapFields?.classList.remove("is-disabled");
+                            }
                         }
                     });
                     await fp.browse();
@@ -671,10 +716,18 @@ export function abrirConfiguradorPizarra(scene = canvas?.scene) {
                 root?.querySelector(".do-piz-preset-oslo-empty")?.addEventListener("click", () => {
                     if (mapInput) mapInput.value = DEFAULT_OSLO_EMPTY_MAP;
                     if (titleInput && !titleInput.value.trim()) titleInput.value = "Mapa de Oslo";
+                    if (mapChk) {
+                        mapChk.checked = true;
+                        mapFields?.classList.remove("is-disabled");
+                    }
                 });
                 root?.querySelector(".do-piz-preset-oslo")?.addEventListener("click", () => {
                     if (mapInput) mapInput.value = DEFAULT_OSLO_MAP;
                     if (titleInput && !titleInput.value.trim()) titleInput.value = "Mapa de Oslo";
+                    if (mapChk) {
+                        mapChk.checked = true;
+                        mapFields?.classList.remove("is-disabled");
+                    }
                 });
             }
         },
